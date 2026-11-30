@@ -1395,6 +1395,9 @@ paths:
 
         Returns 400 if the workspace's ``allowed_invite_email_domains`` org setting is set and
         ``email``'s domain isn't one of them.
+
+        Returns 403 with error code ``MEMBER_MANAGEMENT_DISABLED`` if the organization has turned off member
+        management for workspace admins and the caller is neither an organization admin nor Zenlytic staff.
       operationId: create_invite_workspaces__workspace_id__invites_post
       security:
       - HTTPBearer: []
@@ -6577,6 +6580,31 @@ components:
         workspace_group_name: salespeople
         workspace_id: ws_456
         workspace_name: Sales
+    OrgGroupLinkedWorkspaceGroupSchema:
+      properties:
+        id:
+          type: string
+          title: Id
+          description: ID of the linked workspace group.
+        name:
+          type: string
+          title: Name
+          description: Name of the linked workspace group.
+        workspace_id:
+          type: string
+          title: Workspace Id
+          description: ID of the workspace the workspace group belongs to.
+        workspace_name:
+          type: string
+          title: Workspace Name
+          description: Name of that workspace; the workspace's ID when it has no name.
+      type: object
+      required:
+      - id
+      - name
+      - workspace_id
+      - workspace_name
+      title: OrgGroupLinkedWorkspaceGroupSchema
     OrgGroupMemberSchema:
       properties:
         user_id:
@@ -6635,6 +6663,13 @@ components:
           title: Attribute Count
           description: How many user attributes this group sets values for, across the organization's
             workspaces.
+        linked_workspace_groups:
+          items:
+            $ref: '#/components/schemas/OrgGroupLinkedWorkspaceGroupSchema'
+          type: array
+          title: Linked Workspace Groups
+          description: The workspace groups this group is linked to, the same rows workspace_group_count
+            counts, sorted by workspace group name, then workspace name.
         workspace_names:
           items:
             type: string
@@ -6680,6 +6715,11 @@ components:
         id: group_123
         idp_managed: false
         last_modified: '2026-01-01T00:00:00Z'
+        linked_workspace_groups:
+        - id: grp_789
+          name: Analysts
+          workspace_id: ws_456
+          workspace_name: Pure Organics
         member_count: 12
         name: Analysts
         organization_id: org_123

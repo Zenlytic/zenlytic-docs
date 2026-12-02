@@ -643,10 +643,17 @@ paths:
       - Groups
       summary: Update Group
       description: |-
-        Update a group's name or user attribute precedence.
+        Update a group's name, user attribute precedence or persona (role, department, goal).
 
-        Returns 400 if the group is the built-in "All Users" group, whose membership always
-        tracks the workspace roster and can't be renamed or reweighted.
+        A persona field a group sets is what every member inherits in their personalization, and
+        members can't change it. Send null or a blank string to clear one; omit it to leave it as is.
+        Each is at most 256 characters. When the organization turns off
+        allow_workspace_group_persona_override, values are still stored, but a field one of a
+        member's organization groups sets keeps the organization group's value for that member.
+
+        Returns 400 if the built-in "All Users" group is sent a name or precedence: its membership
+        always tracks the workspace roster and it can't be renamed or reweighted. Its persona can
+        be set, as the workspace-wide default.
 
         A warning is returned if the update makes this group's precedence match another
         group's in the workspace.
@@ -859,7 +866,9 @@ paths:
       description: |-
         Link an organization group that grants this workspace to this workspace group: its members who
         belong to the workspace become members of the group and stay in step with it. Members added by
-        hand are kept. Returns 404 for another workspace's group, or an organization group that isn't
+        hand that the organization group covers become synced members; the link is refused with 409
+        ``GROUP_LINK_DIRECT_MEMBERS`` (naming them) while any would stay outside every link of the group.
+        Returns 404 for another workspace's group, or an organization group that isn't
         listed in or doesn't grant this workspace; 400 for the All Users group; 409 when already linked;
         403 ``ORG_GROUP_MANAGEMENT_DISABLED`` when the organization doesn't let workspace admins manage
         org groups and the user isn't an org admin.
@@ -1080,8 +1089,11 @@ paths:
 
         Returns 404 if ``user_id`` is not already a member of the workspace.
 
-        Returns 409 if the user is already in the group. A member synced from a linked organization
-        group is made a manual member instead, with 200.
+        Returns 409 ``GROUP_MEMBERS_FROM_LINKS`` if the group is linked to an organization group: a
+        linked group gets its members only through its links, so add the user to the organization
+        group instead.
+
+        Returns 409 if the user is already in the group.
 
         Returns 400 if the group is the built-in "All Users" group, whose membership always
         tracks the workspace roster instead and can't be modified directly.
@@ -1175,7 +1187,8 @@ paths:
         Returns 404 if the user is not currently a member of the group.
 
         Returns 409 ``GROUP_MEMBER_SYNCED`` if the user is a member only through a linked organization
-        group. A manual member a link also covers stays as a synced member.
+        group. A manual member a link also covers stays as a synced member. Members added directly
+        before the group was linked can still be removed.
 
         Returns 400 if the group is the built-in "All Users" group, whose membership always
         tracks the workspace roster instead and can't be modified directly.
@@ -2780,8 +2793,12 @@ paths:
     patch:
       tags:
       - Organization Groups
-      summary: Rename Organization Group
+      summary: Update Organization Group
       description: |-
+        Update the group's name or persona (role, department, goal). A persona field the group sets is
+        what every member inherits in every workspace of the organization; send null or a blank string
+        to clear one, omit it to leave it as is.
+
         Organization admins only. A personal access token must belong to an organization admin, be
         minted for this organization (``{organization_id}`` must match the token's organization) and
         be scoped to all workspaces; otherwise 403.
@@ -2830,20 +2847,24 @@ paths:
       - lang: cURL
         source: |
           curl -L -X PATCH https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/groups/<group_id> \
-            -H 'Authorization: Bearer YOUR_TOKEN'
+            -H 'Authorization: Bearer YOUR_TOKEN' \
+            -H 'Content-Type: application/json' \
+            -d '{"name": "Analysts"}'
       - lang: Python
         source: |
           import requests
           r = requests.patch(
               'https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/groups/<group_id>',
-              headers={'Authorization': 'Bearer YOUR_TOKEN'}
+              headers={'Authorization': 'Bearer YOUR_TOKEN'},
+              json={'name': 'Analysts'}
           )
           print(r.json())
       - lang: JavaScript
         source: |
           const response = await fetch('https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/groups/<group_id>', {
             method: 'PATCH',
-            headers: { 'Authorization': 'Bearer YOUR_TOKEN' },
+            headers: { 'Authorization': 'Bearer YOUR_TOKEN', 'Content-Type': 'application/json' },
+            body: JSON.stringify({"name": "Analysts"}),
           });
           const data = await response.json();
     delete:
@@ -3753,9 +3774,11 @@ paths:
       summary: Link Organization Group To Workspace Group
       description: |-
         Link the group to a workspace group: the group's members who belong to that workspace become
-        members of the workspace group and stay in step with it. Members added there by hand are kept.
-        Returns 404 for a workspace group outside the organization, 400 ``ORG_GROUP_NOT_GRANTED`` when the
-        group doesn't grant the workspace, 400 for the All Users group, an organization group or a
+        members of the workspace group and stay in step with it. Members added there by hand that this
+        group covers become synced members; the link is refused with 409 ``GROUP_LINK_DIRECT_MEMBERS``
+        (naming them) while any would stay outside every link of the workspace group. Returns 404 for a
+        workspace group outside the organization, 400 ``ORG_GROUP_NOT_GRANTED`` when the group doesn't
+        grant the workspace, 400 for the All Users group, an organization group or a
         self-service workspace's group, and 409 when already linked.
 
         Organization admins only. A personal access token must belong to an organization admin, be
@@ -6076,6 +6099,25 @@ components:
             group's user_attributes routes. Always true for a workspace group. For an organization group,
             true only when the group grants this workspace; without a grant those routes return 404.
           default: true
+        persona_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Role
+          description: The role every member inherits in their personalization; a member can't override
+            it. Null when the group sets none.
+        persona_department:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Department
+          description: The department every member inherits; null when the group sets none.
+        persona_goal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Goal
+          description: The goal every member inherits; null when the group sets none.
       type: object
       required:
       - id
@@ -6683,6 +6725,25 @@ components:
           title: Attribute Names
           description: The names of the user attributes this group sets values for, across the organization's
             workspaces, sorted.
+        persona_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Role
+          description: The role every member inherits in their personalization, in every workspace of
+            the organization; a member can't override it. Null when the group sets none.
+        persona_department:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Department
+          description: The department every member inherits; null when the group sets none.
+        persona_goal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Goal
+          description: The goal every member inherits; null when the group sets none.
         created_date:
           anyOf:
           - type: string
@@ -6948,6 +7009,25 @@ components:
           - type: 'null'
           title: User Attribute Precedence
           description: Must be greater than 0; 0 is reserved for the all_users group.
+        persona_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Role
+          description: Role every member inherits. Send null or a blank string to clear it; omit it to
+            leave it as is. At most 256 characters. Allowed on the All Users group.
+        persona_department:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Department
+          description: Department every member inherits; same rules as persona_role.
+        persona_goal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Goal
+          description: Goal every member inherits; same rules as persona_role.
       type: object
       title: UpdateGroupSchema
       examples:
@@ -6956,12 +7036,34 @@ components:
     UpdateOrgGroupSchema:
       properties:
         name:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
           title: Name
+        persona_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Role
+          description: Role every member inherits. Send null or a blank string to clear it; omit it to
+            leave it as is. At most 256 characters.
+        persona_department:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Department
+          description: Department every member inherits; same rules as persona_role.
+        persona_goal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Goal
+          description: Goal every member inherits; same rules as persona_role.
       type: object
-      required:
-      - name
       title: UpdateOrgGroupSchema
+      examples:
+      - name: Analysts
+      - persona_role: Analyst
     UpdateUserAttributeDefinitionSchema:
       properties:
         label:
@@ -7181,6 +7283,24 @@ components:
           title: Idp Managed
           description: True when an identity-provider group maps to the organization group, so its members
             come from the identity provider.
+        persona_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Role
+          description: The linked organization group's persona role. Null if it sets none.
+        persona_department:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Department
+          description: The linked organization group's persona department. Null if it sets none.
+        persona_goal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Persona Goal
+          description: The linked organization group's persona goal. Null if it sets none.
         synced_member_count:
           type: integer
           title: Synced Member Count
@@ -7224,6 +7344,7 @@ components:
         leaving_member_count: 10
         org_group_id: grp_123
         org_group_name: LOOKER_USERS
+        persona_role: Field rep
         synced_member_count: 12
     WorkspaceGroupUserAttributeSchema:
       properties:

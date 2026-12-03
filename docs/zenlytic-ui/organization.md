@@ -69,7 +69,7 @@ When you invite a new member or edit an existing member's role, you'll see **Org
 
 ## Managing Organization Settings
 
-Use **Settings → Organization Settings** to manage selected workspace settings across the organization. These include workspace appearance, Git behavior, chat and model configuration, agent tools, and artifact publishing.
+Use **Settings → Organization Settings** to manage selected workspace settings across the organization. These include workspace appearance, Git behavior, chat and model configuration, agent tools, artifact publishing, and whether shared artifacts can [run as their owner](artifacts.md#running-a-shared-artifact-as-its-owner).
 
 Each row shows the setting, its **Organization Value**, and whether it is **Locked**:
 

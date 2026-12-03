@@ -27,6 +27,8 @@ Artifacts created before Live Queries were available don't gain them on their ow
 
 {% hint style="info" %}
 **Live Queries run with your permissions.** When you open an artifact, its Live Queries run as you, scoped to the data you're allowed to see. Two people can open the same artifact and see different numbers, and you will never see data in an artifact that you couldn't query yourself.
+
+The one exception is an artifact set to [run as its owner](artifacts.md#running-a-shared-artifact-as-its-owner). If your organization allows it, the artifact's creator can turn on **Run as me** in the Share tab. Viewers then see the creator's data, run with the creator's access, and a banner above the artifact says so.
 {% endhint %}
 
 Because Live Queries only run inside Zenlytic, an artifact that uses them can't be [published to the web](artifacts.md#publishing-to-the-web).
@@ -212,7 +214,21 @@ Click the **Share** button in the artifact drawer to share an artifact with othe
 
 You can share with workspace groups (including "All Users") or with individual users. Workspace admins always have access.
 
-These access levels control who can open and manage an artifact. They don't widen anyone's data access: when someone opens an artifact, its [Live Queries](artifacts.md#live-queries) run with that person's own data permissions, so they only see data they could query themselves.
+These access levels control who can open and manage an artifact. They don't widen anyone's data access: when someone opens an artifact, its [Live Queries](artifacts.md#live-queries) run with that person's own data permissions, so they only see data they could query themselves. The exception is an artifact set to [run as its owner](artifacts.md#running-a-shared-artifact-as-its-owner).
+
+### Running a shared artifact as its owner
+
+By default, an artifact's Live Queries run with each viewer's own access. If you want everyone you share an artifact with to see the same numbers you see, you can have its Live Queries run with your access instead.
+
+1. An Organization Admin turns on **Run Shared Live Artifacts as Owner** in [Organization Settings](organization.md#managing-organization-settings). It's off by default.
+2. The artifact's creator opens the **Share** tab and turns on **Run as me**. The switch only appears for artifacts that use Live Queries, and only the creator can turn it on.
+
+Viewers then see the creator's data, and a banner above the artifact reads "This shared view shows its owner's data, run with their access." The creator always sees the artifact with their own access.
+
+* **Turning it off:** The creator, anyone with Owner access to the artifact, and workspace admins can turn it off. For anyone other than the creator, the switch is labeled **Run as owner**. Once it's off, each viewer's queries run with their own access again.
+* **Only the artifact's own queries:** Only the queries saved in the artifact run with the owner's access. Any other query is refused rather than run with the owner's access.
+* **If the owner loses access:** If the owner no longer has access to the workspace, the artifact stops running for viewers instead of falling back to their own access.
+* **If the organization turns the setting off:** No artifact runs as its owner, the switch is hidden, and every viewer's queries run with their own access. Each artifact keeps its setting, so artifacts that were running as their owner do so again if the organization turns the setting back on.
 
 ## Publishing to the web
 

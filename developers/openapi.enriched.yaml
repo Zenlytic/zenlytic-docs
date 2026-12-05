@@ -1488,6 +1488,15 @@ paths:
 
         A definition declares the ``name``, ``label``, and ``data_type`` of an attribute. The
         per-user and per-group endpoints then assign values against these definitions.
+
+        The workspace's own definitions (``source`` "workspace") come first, then the organization
+        attributes that apply in the workspace (``source`` "organization", by name). Those carry the
+        organization attribute's ``id`` and are read-only here: their values come from organization groups
+        and the identity provider, and updating or deleting them through these routes returns 404. An
+        organization attribute isn't listed in a workspace that has its own attribute of the same name.
+
+        ``persona_fields`` names the persona fields (role, department, goal) the organization fills from
+        the attribute's name when no group sets them; a workspace attribute with that name gets them.
       operationId: get_user_attribute_definitions_workspaces__workspace_id__user_attribute_definitions_get
       security:
       - HTTPBearer: []
@@ -1512,6 +1521,17 @@ paths:
                   name: region
                   data_type: string
                   label: Region
+                  source: workspace
+                  persona_fields: []
+                - id: orgdef_789
+                  workspace_id: ws_456
+                  name: cost_center
+                  data_type: string
+                  label: Cost Center
+                  organization_definition_id: orgdef_789
+                  source: organization
+                  persona_fields:
+                  - role
                 meta:
                   status: success
                   errors: []
@@ -1554,7 +1574,9 @@ paths:
       description: |-
         Create a user attribute definition in the workspace.
 
-        Returns 409 if ``name`` is already used by another definition in the workspace.
+        Returns 409 if ``name`` is already used by another definition in the workspace, and 422
+        ``ORGANIZATION_ATTRIBUTE_NAME_CLASH`` if it is the name of an organization attribute that applies
+        in the workspace (names match exactly).
 
         The ``data_type`` is fixed at creation time and cannot be changed afterwards.
       operationId: create_user_attribute_definition_workspaces__workspace_id__user_attribute_definitions_post
@@ -1587,6 +1609,7 @@ paths:
                   name: region
                   data_type: string
                   label: Region
+                  source: workspace
                 meta:
                   status: success
                   errors: []
@@ -1635,7 +1658,10 @@ paths:
       description: |-
         Delete a user attribute definition and every value assigned against it.
 
-        This removes the attribute from all users and groups in the workspace. Returns 403
+        This removes the attribute from all users and groups in the workspace. Returns 404 for an
+        organization attribute's ID. Returns 400 when the definition shadows an organization attribute of
+        the same name and the workspace's embed integration requires that name: deleting it would make the
+        organization attribute apply, and embed requests can't set one. Returns 403
         ``ORG_GROUP_MANAGEMENT_DISABLED`` when an organization group has a value for it, the organization
         doesn't let workspace admins manage org groups and the user isn't an organization admin.
       operationId: delete_user_attribute_definition_workspaces__workspace_id__user_attribute_definitions__user_attribute_definition_id__delete
@@ -1695,7 +1721,8 @@ paths:
         Update a user attribute definition's label.
 
         Only ``label`` is mutable — ``name`` and ``data_type`` are fixed once created, because
-        assigned values and data model references depend on them.
+        assigned values and data model references depend on them. Returns 404 for an organization
+        attribute's ID.
       operationId: update_user_attribute_definition_workspaces__workspace_id__user_attribute_definitions__user_attribute_definition_id__patch
       security:
       - HTTPBearer: []
@@ -1732,6 +1759,7 @@ paths:
                   name: region
                   data_type: string
                   label: Sales Region
+                  source: workspace
                 meta:
                   status: success
                   errors: []
@@ -1783,9 +1811,14 @@ paths:
         These apply to every user in the group. When a user is in several groups that set the
         same attribute, the group with the highest ``user_attribute_precedence`` wins.
 
-        ``source`` is always ``"group"`` and ``source_id`` always matches this group's ID here —
-        both only vary on the user attribute values endpoint, where a value can come from any of a
-        user's groups or be set directly on the user.
+        ``source_id`` always matches this group's ID here. ``source`` is ``"group"`` for a value on
+        one of the workspace's own attributes. For an organization group, the list also includes its
+        values on the organization attributes that apply in this workspace (where it has no attribute of
+        the same name), read-only: ``source`` is ``"organization_group"``,
+        ``user_attribute_definition_id`` is the organization attribute's ID (as listed by
+        ``GET .../user_attribute_definitions``), and ``idp_mapped`` says whether an identity provider
+        value overrides it at sign-in. Updating or deleting those values here returns 404; the
+        organization's admins set them.
       operationId: get_group_user_attributes_workspaces__workspace_id__groups__group_id__user_attributes_get
       security:
       - HTTPBearer: []
@@ -1828,6 +1861,19 @@ paths:
                     first_name: Ana
                     last_name: Diaz
                   updated_at: '2026-11-12T16:38:12'
+                - id: ogv_321
+                  workspace_id: ws_456
+                  workspace_name: Sales
+                  user_attribute_definition_id: orgdef_789
+                  value: CC-100
+                  data_type: string
+                  name: cost_center
+                  source: organization_group
+                  source_id: grp_org_1
+                  user_attribute_precedence: 1
+                  is_overridden: false
+                  idp_mapped: true
+                  updated_at: '2026-11-20T09:12:40'
                 meta:
                   status: success
                   errors: []
@@ -2151,8 +2197,16 @@ paths:
         Includes values inherited from the user's groups as well as values set directly on the
         user. ``is_overridden`` marks a group-inherited value that a higher-precedence group's
         value, or a value set directly on the user, has superseded - so the effective set is
-        the entries where it is false. ``user_attribute_precedence`` is ``null`` exactly when
-        ``source`` is ``"user"`` (a directly-set value) - only groups carry a precedence.
+        the entries where it is false. ``user_attribute_precedence`` is ``null`` when ``source``
+        is ``"user"`` (a directly-set value) or ``"identity_provider"`` - only groups carry a
+        precedence.
+
+        Also includes the values of the organization's attributes that apply in this workspace
+        (those the workspace has no attribute of its own for), read-only here: ``source`` is
+        ``"organization_group"`` for a value from one of the user's organization groups granted
+        to the workspace, or ``"identity_provider"`` for the value the user's identity provider
+        set at their last sign-in, which overrides organization group values.
+        ``user_attribute_definition_id`` is then the organization attribute's ID.
       operationId: get_member_user_attributes_workspaces__workspace_id__members__user_id__user_attributes_get
       security:
       - HTTPBearer: []
@@ -2335,9 +2389,13 @@ paths:
         List the attribute values the user's identity provider set for them.
 
         These are read-only: the identity provider rewrites them at each sign-in, so they are as of
-        the user's last sign-in. Empty when the workspace has no organization or the user has no
-        mapped values. ``overrides_workspace_value`` is true when a value set on the user or inherited
-        from a group has the same name, in which case the identity provider value replaces it.
+        the user's last sign-in. Only values that apply in this workspace are listed: each is for an
+        organization attribute that one of the organization's identity providers maps to and that this
+        workspace has no attribute of its own for (a workspace attribute of the same name shadows it).
+        Empty when the workspace has no organization or the user has no such values.
+        ``overrides_workspace_value`` is always false and kept for compatibility: an identity provider
+        value never replaces a workspace attribute's value, though it can replace a same-named key of the
+        member's legacy ``user_attributes`` value, which this field doesn't report.
       operationId: get_member_idp_attributes_workspaces__workspace_id__members__user_id__idp_attributes_get
       security:
       - HTTPBearer: []
@@ -2368,7 +2426,7 @@ paths:
                   overrides_workspace_value: false
                 - name: region
                   value: west
-                  overrides_workspace_value: true
+                  overrides_workspace_value: false
                 meta:
                   status: success
                   errors: []
@@ -3415,9 +3473,9 @@ paths:
       summary: List Organization Group Attribute Values
       description: |-
         List the group's attribute values in every workspace. Each value applies to the group's members
-        in its own workspace only. ``idp_mapped`` is true when one of the organization's identity providers
-        maps an attribute to the same name; for a user who signs in through it, the identity provider's
-        value wins.
+        in its own workspace only. These are values on workspace attributes, so ``idp_mapped`` is always
+        false: identity providers set organization attributes, which a workspace attribute of the same
+        name shadows.
 
         Organization admins only. A personal access token must belong to an organization admin, be
         minted for this organization (``{organization_id}`` must match the token's organization) and
@@ -4423,7 +4481,8 @@ paths:
       - IdP Mappings
       summary: List IdP Attribute Mappings
       description: |-
-        List the IdP attributes or claims this provider exposes as user attributes.
+        List the IdP attributes or claims this provider maps to organization attributes. Each mapping
+        returns both ``organization_attribute_id`` and ``target_name`` (the attribute's name).
 
         Organization admins only. A personal access token must belong to an organization admin, be
         minted for this organization (``{organization_id}`` must match the token's organization) and
@@ -4523,7 +4582,8 @@ paths:
       - IdP Mappings
       summary: Create IdP Attribute Mapping
       description: |-
-        Expose an IdP attribute or claim as a user attribute in every workspace of the organization.
+        Map an IdP attribute or claim to an existing organization attribute, which then takes the
+        user's value at sign-in in every workspace of the organization where it applies.
 
         Organization admins only. A personal access token must belong to an organization admin, be
         minted for this organization (``{organization_id}`` must match the token's organization) and
@@ -4531,9 +4591,13 @@ paths:
         ``GET /organizations/{organization_id}/auth-providers``; returns 404 when it is not a
         provider of this organization.
 
-        Returns 422 ``RESERVED_ATTRIBUTE_NAME`` for a reserved ``target_name`` (``email``,
-        ``zenlytic_connection_*``, in any letter case) and 409 ``ATTRIBUTE_MAPPING_EXISTS`` when this
-        provider already maps ``target_name``. Users' stored values change at their next sign-in.
+        Name the organization attribute with exactly one of ``organization_attribute_id`` or
+        ``target_name`` (its exact name); both or neither is a 422 validation error. Returns 422
+        ``UNKNOWN_ORGANIZATION_ATTRIBUTE`` when it isn't an attribute of this organization (create it
+        first with the organization attributes routes), 422 ``RESERVED_ATTRIBUTE_NAME`` for a reserved
+        ``target_name`` (``email``, ``zenlytic_connection_*``, in any letter case) and 409
+        ``ATTRIBUTE_MAPPING_EXISTS`` when this provider already maps that attribute. Users' stored values
+        change at their next sign-in.
       operationId: create_attribute_mapping_organizations__organization_id__auth_providers__auth_provider_id__attribute_mappings_post
       security:
       - HTTPBearer: []
@@ -4579,20 +4643,24 @@ paths:
       - lang: cURL
         source: |
           curl -L -X POST https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/auth-providers/<auth_provider_id>/attribute-mappings \
-            -H 'Authorization: Bearer YOUR_TOKEN'
+            -H 'Authorization: Bearer YOUR_TOKEN' \
+            -H 'Content-Type: application/json' \
+            -d '{"organization_attribute_id": "organization-user-attribute-definition_123", "source_attribute": "GSAM"}'
       - lang: Python
         source: |
           import requests
           r = requests.post(
               'https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/auth-providers/<auth_provider_id>/attribute-mappings',
-              headers={'Authorization': 'Bearer YOUR_TOKEN'}
+              headers={'Authorization': 'Bearer YOUR_TOKEN'},
+              json={'organization_attribute_id': 'organization-user-attribute-definition_123', 'source_attribute': 'GSAM'}
           )
           print(r.json())
       - lang: JavaScript
         source: |
           const response = await fetch('https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/auth-providers/<auth_provider_id>/attribute-mappings', {
             method: 'POST',
-            headers: { 'Authorization': 'Bearer YOUR_TOKEN' },
+            headers: { 'Authorization': 'Bearer YOUR_TOKEN', 'Content-Type': 'application/json' },
+            body: JSON.stringify({"organization_attribute_id": "organization-user-attribute-definition_123", "source_attribute": "GSAM"}),
           });
           const data = await response.json();
     put:
@@ -4608,10 +4676,12 @@ paths:
         ``GET /organizations/{organization_id}/auth-providers``; returns 404 when it is not a
         provider of this organization.
 
-        Mappings are matched by ``target_name``: listed names are kept (and get the new source attribute),
-        new names are created and names not listed are deleted, all in one transaction. The same 422 and
-        409 rules as the item routes apply, including a name listed twice. Users' stored values change at
-        their next sign-in.
+        Each entry names an organization attribute by ``organization_attribute_id`` or ``target_name``,
+        as when creating one. Mappings are matched by organization attribute: a listed attribute that
+        already has a mapping keeps it (with the new source attribute), the others get a new one and
+        mappings to attributes not listed are deleted, all in one transaction. The same 422 and 409 rules
+        as the item routes apply, including an attribute listed twice (in either form). Users' stored
+        values change at their next sign-in.
       operationId: replace_attribute_mappings_organizations__organization_id__auth_providers__auth_provider_id__attribute_mappings_put
       security:
       - HTTPBearer: []
@@ -4751,7 +4821,8 @@ paths:
       - IdP Mappings
       summary: Update IdP Attribute Mapping
       description: |-
-        Change the source attribute or the target name.
+        Change the source attribute, or re-point the mapping to another organization attribute with
+        ``organization_attribute_id`` or ``target_name`` (not both: 422).
 
         Organization admins only. A personal access token must belong to an organization admin, be
         minted for this organization (``{organization_id}`` must match the token's organization) and
@@ -4759,7 +4830,8 @@ paths:
         ``GET /organizations/{organization_id}/auth-providers``; returns 404 when it is not a
         provider of this organization or ``{mapping_id}`` is not one of its attribute mappings.
 
-        Same 422 ``RESERVED_ATTRIBUTE_NAME`` and 409 ``ATTRIBUTE_MAPPING_EXISTS`` rules as creating one.
+        Same 422 ``UNKNOWN_ORGANIZATION_ATTRIBUTE`` and ``RESERVED_ATTRIBUTE_NAME`` and 409
+        ``ATTRIBUTE_MAPPING_EXISTS`` rules as creating one.
       operationId: update_attribute_mapping_organizations__organization_id__auth_providers__auth_provider_id__attribute_mappings__mapping_id__patch
       security:
       - HTTPBearer: []
@@ -4811,20 +4883,24 @@ paths:
       - lang: cURL
         source: |
           curl -L -X PATCH https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/auth-providers/<auth_provider_id>/attribute-mappings/<mapping_id> \
-            -H 'Authorization: Bearer YOUR_TOKEN'
+            -H 'Authorization: Bearer YOUR_TOKEN' \
+            -H 'Content-Type: application/json' \
+            -d '{"organization_attribute_id": "organization-user-attribute-definition_456"}'
       - lang: Python
         source: |
           import requests
           r = requests.patch(
               'https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/auth-providers/<auth_provider_id>/attribute-mappings/<mapping_id>',
-              headers={'Authorization': 'Bearer YOUR_TOKEN'}
+              headers={'Authorization': 'Bearer YOUR_TOKEN'},
+              json={'organization_attribute_id': 'organization-user-attribute-definition_456'}
           )
           print(r.json())
       - lang: JavaScript
         source: |
           const response = await fetch('https://api-external.zenlytic.com/api/v2/organizations/<organization_id>/auth-providers/<auth_provider_id>/attribute-mappings/<mapping_id>', {
             method: 'PATCH',
-            headers: { 'Authorization': 'Bearer YOUR_TOKEN' },
+            headers: { 'Authorization': 'Bearer YOUR_TOKEN', 'Content-Type': 'application/json' },
+            body: JSON.stringify({"organization_attribute_id": "organization-user-attribute-definition_456"}),
           });
           const data = await response.json();
     delete:
@@ -4832,7 +4908,8 @@ paths:
       - IdP Mappings
       summary: Delete IdP Attribute Mapping
       description: |-
-        Delete the mapping. Users keep the stored value until their next sign-in rewrites it.
+        Delete the mapping. Users' stored values for its attribute stop applying at once, unless another
+        provider of the organization also maps that attribute; their next sign-in rewrites them.
 
         Organization admins only. A personal access token must belong to an organization admin, be
         minted for this organization (``{organization_id}`` must match the token's organization) and
@@ -5512,15 +5589,32 @@ components:
           type: string
           title: Source Attribute
           description: SAML attribute name or OIDC claim key.
+        organization_attribute_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Organization Attribute Id
+          description: The organization attribute the mapping fills, from List Organization Attributes.
+            Give this or target_name, not both. 422 UNKNOWN_ORGANIZATION_ATTRIBUTE unless it is an attribute
+            of this organization.
         target_name:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
           title: Target Name
-          description: User attribute name. Reserved names (email, zenlytic_connection_*) are rejected.
+          description: The name of the organization attribute the mapping fills, matched exactly. Give
+            this or organization_attribute_id, not both. 422 UNKNOWN_ORGANIZATION_ATTRIBUTE unless the
+            organization has an attribute with this name; reserved names (email, zenlytic_connection_*)
+            are 422 RESERVED_ATTRIBUTE_NAME.
       type: object
       required:
       - source_attribute
-      - target_name
       title: AttributeMappingInputSchema
+      examples:
+      - organization_attribute_id: organization-user-attribute-definition_123
+        source_attribute: GSAM
+      - source_attribute: department
+        target_name: dept
     AttributeMappingSchema:
       properties:
         id:
@@ -5533,20 +5627,31 @@ components:
           type: string
           title: Source Attribute
           description: SAML attribute name or OIDC claim key.
+        organization_attribute_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Organization Attribute Id
+          description: 'The organization attribute the mapping fills. Null only for a mapping saved by
+            name before mappings referenced organization attributes: it fills nothing until any update
+            or replace links it to the organization attribute of its target_name.'
         target_name:
           type: string
           title: Target Name
-          description: User attribute name it appears as in every workspace of the org.
+          description: The organization attribute's name, the user attribute name its value appears as
+            in each workspace of the organization where the attribute applies.
       type: object
       required:
       - id
       - auth_provider_id
       - source_attribute
+      - organization_attribute_id
       - target_name
       title: AttributeMappingSchema
       examples:
       - auth_provider_id: authentication-provider_123
         id: idp-attribute-mapping_123
+        organization_attribute_id: organization-user-attribute-definition_123
         source_attribute: GSAM
         target_name: gsam
     AuthProviderSchema:
@@ -5623,15 +5728,35 @@ components:
           type: string
           title: Source Attribute
           description: SAML attribute name or OIDC claim key.
+        organization_attribute_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Organization Attribute Id
+          description: The organization attribute the mapping fills, from List Organization Attributes.
+            Give this or target_name, not both. 422 UNKNOWN_ORGANIZATION_ATTRIBUTE unless it is an attribute
+            of this organization.
         target_name:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
           title: Target Name
-          description: User attribute name. Reserved names (email, zenlytic_connection_*) are rejected.
+          description: The name of the organization attribute the mapping fills, matched exactly. Give
+            this or organization_attribute_id, not both. 422 UNKNOWN_ORGANIZATION_ATTRIBUTE unless the
+            organization has an attribute with this name; reserved names (email, zenlytic_connection_*)
+            are 422 RESERVED_ATTRIBUTE_NAME.
       type: object
       required:
       - source_attribute
-      - target_name
       title: CreateAttributeMappingSchema
+      description: |-
+        Same body as one entry of the bulk replace: ``organization_attribute_id`` or ``target_name``,
+        exactly one.
+      examples:
+      - organization_attribute_id: organization-user-attribute-definition_123
+        source_attribute: GSAM
+      - source_attribute: department
+        target_name: dept
     CreateGroupMappingSchema:
       properties:
         idp_group_name:
@@ -6151,15 +6276,19 @@ components:
         id:
           type: string
           title: Id
+          description: ID of the value. An identity provider value has no row of its own; its ID is derived
+            from the user and the organization attribute, so it stays the same between calls.
         user_attribute_definition_id:
           type: string
           title: User Attribute Definition Id
           description: ID of the definition this value is set against - see `GET .../user_attribute_definitions`.
+            For an organization attribute ("organization_group" or "identity_provider" `source`), the
+            organization attribute's ID.
         value:
           type: string
           title: Value
           description: 'Formatted per `data_type`: "string" allows free text, "number" requires a parseable
-            number, "date" requires `YYYY-MM-DD`.'
+            number, "date" requires `YYYY-MM-DD`. Identity provider values aren''t checked against it.'
         data_type:
           $ref: '#/components/schemas/UserAttributeDataType'
           description: 'Determines `value`''s format: "string" allows free text, "number" requires a parseable
@@ -6170,24 +6299,28 @@ components:
           description: The referenced `user_attribute_definition_id`'s `name`.
         source:
           $ref: '#/components/schemas/UserAttributeSource'
-          description: Whether this value is set directly on the user ("user") or inherited from a group
-            ("group").
+          description: 'Whether this value is set directly on the user ("user") or inherited from a group
+            ("group"). On an organization attribute, read-only here: "organization_group" for a value
+            inherited from an organization group, "identity_provider" for the value the user''s identity
+            provider set at their last sign-in.'
         source_id:
           type: string
           title: Source Id
-          description: ID of the group or user (matching `source`) this value comes from.
+          description: ID of the group or user (matching `source`) this value comes from; the user's ID
+            when `source` is "identity_provider".
         user_attribute_precedence:
           anyOf:
           - type: integer
           - type: 'null'
           title: User Attribute Precedence
-          description: The source group's precedence; null when `source` is "user" - only groups carry
-            a precedence.
+          description: The source group's precedence; null when `source` is "user" or "identity_provider"
+            - only groups carry a precedence.
         is_overridden:
           type: boolean
           title: Is Overridden
           description: True if a higher-precedence group value, or a directly-set user value, takes effect
-            instead of this one.
+            instead of this one. On an organization attribute, the identity provider value overrides organization
+            group values.
         workspace_id:
           type: string
           title: Workspace Id
@@ -6200,8 +6333,12 @@ components:
         idp_mapped:
           type: boolean
           title: Idp Mapped
-          description: True when one of the workspace's organization's identity providers maps an attribute
-            to this `name`. For a user who signs in through it, the identity provider's value wins.
+          description: 'False for a value on a workspace attribute, which an identity provider value never
+            overrides: identity providers set organization attributes, and a workspace attribute of the
+            same name shadows the organization attribute in its workspace. For an "organization_group"
+            value on an organization attribute, true when an identity provider of the organization maps
+            an attribute to it: a value the identity provider set at a member''s sign-in wins over the
+            group''s.'
         updated_by:
           anyOf:
           - $ref: '#/components/schemas/UserAttributeUpdatedBySchema'
@@ -6251,6 +6388,19 @@ components:
         value: west
         workspace_id: ws_456
         workspace_name: Sales
+      - data_type: string
+        id: ogv_321
+        idp_mapped: true
+        is_overridden: false
+        name: cost_center
+        source: organization_group
+        source_id: grp_org_1
+        updated_at: '2026-11-20T09:12:40'
+        user_attribute_definition_id: orgdef_789
+        user_attribute_precedence: 1
+        value: CC-100
+        workspace_id: ws_456
+        workspace_name: Sales
     IdpAttributeSchema:
       properties:
         name:
@@ -6264,8 +6414,10 @@ components:
         overrides_workspace_value:
           type: boolean
           title: Overrides Workspace Value
-          description: True when a workspace value (set on the user or inherited from a group) with the
-            same name applies to the person. The identity provider value replaces it.
+          description: Always false, kept for compatibility. A workspace attribute of the same name shadows
+            the organization attribute, so an identity provider value never replaces a workspace attribute's
+            value. It can still replace a same-named key in the member's legacy user_attributes value
+            (stored before workspace attributes had definitions); this field doesn't report that case.
       type: object
       required:
       - name
@@ -6274,7 +6426,7 @@ components:
       title: IdpAttributeSchema
       examples:
       - name: region
-        overrides_workspace_value: true
+        overrides_workspace_value: false
         value: west
     InferredProviderType:
       type: string
@@ -6903,8 +7055,8 @@ components:
             $ref: '#/components/schemas/AttributeMappingInputSchema'
           type: array
           title: Mappings
-          description: Every attribute mapping the provider should have. Mappings whose target name is
-            not listed are deleted.
+          description: Every attribute mapping the provider should have, each to a different organization
+            attribute. Mappings to organization attributes not listed are deleted.
       type: object
       required:
       - mappings
@@ -6961,13 +7113,29 @@ components:
           - type: string
           - type: 'null'
           title: Source Attribute
+          description: SAML attribute name or OIDC claim key.
+        organization_attribute_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Organization Attribute Id
+          description: Re-point the mapping to another organization attribute. The organization attribute
+            the mapping fills, from List Organization Attributes. Give this or target_name, not both.
+            422 UNKNOWN_ORGANIZATION_ATTRIBUTE unless it is an attribute of this organization.
         target_name:
           anyOf:
           - type: string
           - type: 'null'
           title: Target Name
+          description: Re-point the mapping to another organization attribute, by name. The name of the
+            organization attribute the mapping fills, matched exactly. Give this or organization_attribute_id,
+            not both. 422 UNKNOWN_ORGANIZATION_ATTRIBUTE unless the organization has an attribute with
+            this name; reserved names (email, zenlytic_connection_*) are 422 RESERVED_ATTRIBUTE_NAME.
       type: object
       title: UpdateAttributeMappingSchema
+      examples:
+      - organization_attribute_id: organization-user-attribute-definition_456
+      - source_attribute: gsam_codes
     UpdateGroupMappingSchema:
       properties:
         idp_group_name:
@@ -7102,6 +7270,8 @@ components:
         id:
           type: string
           title: Id
+          description: The definition's ID; for an organization attribute ("organization" `source`), the
+            organization attribute's ID, which the definition routes don't accept.
         workspace_id:
           type: string
           title: Workspace Id
@@ -7124,8 +7294,27 @@ components:
           - type: string
           - type: 'null'
           title: Organization Definition Id
-          description: Set when the attribute is a locked copy of an organization attribute; that organization
-            attribute isn't addressable through this API.
+          description: The organization attribute's ID when `source` is "organization" (the same as `id`);
+            null for the workspace's own attributes.
+        source:
+          $ref: '#/components/schemas/UserAttributeDefinitionSource'
+          description: '"workspace" for the workspace''s own attribute. "organization" for an organization
+            attribute that applies in the workspace: it is read-only here, its values come from organization
+            groups and the identity provider, and updating or deleting it through the workspace routes
+            returns 404. An organization attribute doesn''t apply, and isn''t listed, where the workspace
+            has its own attribute of the same name.'
+        persona_fields:
+          items:
+            type: string
+            enum:
+            - role
+            - department
+            - goal
+          type: array
+          title: Persona Fields
+          description: 'The persona fields (role, department, goal) the organization fills from this attribute
+            when no group sets them, matched by name: a workspace attribute with the mapped name fills
+            them here in place of the organization''s. Empty when it fills none.'
       type: object
       required:
       - id
@@ -7134,27 +7323,47 @@ components:
       - data_type
       - label
       - organization_definition_id
+      - source
       title: UserAttributeDefinitionSchema
       examples:
       - data_type: string
         id: uad_123
         label: Region
         name: region
+        source: workspace
         workspace_id: ws_456
+      - data_type: string
+        id: orgdef_789
+        label: Cost Center
+        name: cost_center
+        organization_definition_id: orgdef_789
+        source: organization
+        workspace_id: ws_456
+    UserAttributeDefinitionSource:
+      type: string
+      enum:
+      - workspace
+      - organization
+      title: UserAttributeDefinitionSource
+      description: Where a listed attribute definition is defined.
     UserAttributeSchema:
       properties:
         id:
           type: string
           title: Id
+          description: ID of the value. An identity provider value has no row of its own; its ID is derived
+            from the user and the organization attribute, so it stays the same between calls.
         user_attribute_definition_id:
           type: string
           title: User Attribute Definition Id
           description: ID of the definition this value is set against - see `GET .../user_attribute_definitions`.
+            For an organization attribute ("organization_group" or "identity_provider" `source`), the
+            organization attribute's ID.
         value:
           type: string
           title: Value
           description: 'Formatted per `data_type`: "string" allows free text, "number" requires a parseable
-            number, "date" requires `YYYY-MM-DD`.'
+            number, "date" requires `YYYY-MM-DD`. Identity provider values aren''t checked against it.'
         data_type:
           $ref: '#/components/schemas/UserAttributeDataType'
           description: 'Determines `value`''s format: "string" allows free text, "number" requires a parseable
@@ -7165,24 +7374,28 @@ components:
           description: The referenced `user_attribute_definition_id`'s `name`.
         source:
           $ref: '#/components/schemas/UserAttributeSource'
-          description: Whether this value is set directly on the user ("user") or inherited from a group
-            ("group").
+          description: 'Whether this value is set directly on the user ("user") or inherited from a group
+            ("group"). On an organization attribute, read-only here: "organization_group" for a value
+            inherited from an organization group, "identity_provider" for the value the user''s identity
+            provider set at their last sign-in.'
         source_id:
           type: string
           title: Source Id
-          description: ID of the group or user (matching `source`) this value comes from.
+          description: ID of the group or user (matching `source`) this value comes from; the user's ID
+            when `source` is "identity_provider".
         user_attribute_precedence:
           anyOf:
           - type: integer
           - type: 'null'
           title: User Attribute Precedence
-          description: The source group's precedence; null when `source` is "user" - only groups carry
-            a precedence.
+          description: The source group's precedence; null when `source` is "user" or "identity_provider"
+            - only groups carry a precedence.
         is_overridden:
           type: boolean
           title: Is Overridden
           description: True if a higher-precedence group value, or a directly-set user value, takes effect
-            instead of this one.
+            instead of this one. On an organization attribute, the identity provider value overrides organization
+            group values.
       type: object
       required:
       - id
@@ -7210,6 +7423,8 @@ components:
       enum:
       - user
       - group
+      - organization_group
+      - identity_provider
       title: UserAttributeSource
     UserAttributeUpdatedBySchema:
       properties:
@@ -7351,15 +7566,19 @@ components:
         id:
           type: string
           title: Id
+          description: ID of the value. An identity provider value has no row of its own; its ID is derived
+            from the user and the organization attribute, so it stays the same between calls.
         user_attribute_definition_id:
           type: string
           title: User Attribute Definition Id
           description: ID of the definition this value is set against - see `GET .../user_attribute_definitions`.
+            For an organization attribute ("organization_group" or "identity_provider" `source`), the
+            organization attribute's ID.
         value:
           type: string
           title: Value
           description: 'Formatted per `data_type`: "string" allows free text, "number" requires a parseable
-            number, "date" requires `YYYY-MM-DD`.'
+            number, "date" requires `YYYY-MM-DD`. Identity provider values aren''t checked against it.'
         data_type:
           $ref: '#/components/schemas/UserAttributeDataType'
           description: 'Determines `value`''s format: "string" allows free text, "number" requires a parseable
@@ -7370,24 +7589,28 @@ components:
           description: The referenced `user_attribute_definition_id`'s `name`.
         source:
           $ref: '#/components/schemas/UserAttributeSource'
-          description: Whether this value is set directly on the user ("user") or inherited from a group
-            ("group").
+          description: 'Whether this value is set directly on the user ("user") or inherited from a group
+            ("group"). On an organization attribute, read-only here: "organization_group" for a value
+            inherited from an organization group, "identity_provider" for the value the user''s identity
+            provider set at their last sign-in.'
         source_id:
           type: string
           title: Source Id
-          description: ID of the group or user (matching `source`) this value comes from.
+          description: ID of the group or user (matching `source`) this value comes from; the user's ID
+            when `source` is "identity_provider".
         user_attribute_precedence:
           anyOf:
           - type: integer
           - type: 'null'
           title: User Attribute Precedence
-          description: The source group's precedence; null when `source` is "user" - only groups carry
-            a precedence.
+          description: The source group's precedence; null when `source` is "user" or "identity_provider"
+            - only groups carry a precedence.
         is_overridden:
           type: boolean
           title: Is Overridden
           description: True if a higher-precedence group value, or a directly-set user value, takes effect
-            instead of this one.
+            instead of this one. On an organization attribute, the identity provider value overrides organization
+            group values.
         workspace_id:
           type: string
           title: Workspace Id
@@ -7400,8 +7623,12 @@ components:
         idp_mapped:
           type: boolean
           title: Idp Mapped
-          description: True when one of the workspace's organization's identity providers maps an attribute
-            to this `name`. For a user who signs in through it, the identity provider's value wins.
+          description: 'False for a value on a workspace attribute, which an identity provider value never
+            overrides: identity providers set organization attributes, and a workspace attribute of the
+            same name shadows the organization attribute in its workspace. For an "organization_group"
+            value on an organization attribute, true when an identity provider of the organization maps
+            an attribute to it: a value the identity provider set at a member''s sign-in wins over the
+            group''s.'
         updated_by:
           anyOf:
           - $ref: '#/components/schemas/UserAttributeUpdaterNameSchema'
@@ -7448,6 +7675,19 @@ components:
         user_attribute_definition_id: uad_123
         user_attribute_precedence: 1
         value: west
+        workspace_id: ws_456
+        workspace_name: Sales
+      - data_type: string
+        id: ogv_321
+        idp_mapped: true
+        is_overridden: false
+        name: cost_center
+        source: organization_group
+        source_id: grp_org_1
+        updated_at: '2026-11-20T09:12:40'
+        user_attribute_definition_id: orgdef_789
+        user_attribute_precedence: 1
+        value: CC-100
         workspace_id: ws_456
         workspace_name: Sales
     WorkspaceSchema:

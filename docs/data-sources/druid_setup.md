@@ -10,6 +10,12 @@ description: >-
 
 This document will help you connect your Apache Druid data warehouse to Zenlytic to access modern, LLM-powered business intelligence.
 
+For a secure connection, we recommend that you:
+
+* Connect over `https` (see [Scheme](#scheme-optional)), so the username, password and query results are encrypted in transit.
+* Create a dedicated Druid user for Zenlytic with read access only to the datasources you want to query (see [Username](#username)).
+* Allowlist Zenlytic's IP addresses (see [IP Allowlisting](#ip-allowlisting)).
+
 ## Connection Name
 
 First, you'll name your connection. This name is how Zenlytic's [model](../data-modeling/model.md) connects the credentials you'll enter in the next step to your data warehouse. You can name the credential whatever you want, but we usually recommend naming it something like `my_company_name` to keep things simple.
@@ -22,19 +28,21 @@ In this example, you'd enter `44.33.25.5` for your account.
 
 ## Port
 
-This is the port to use to connect to your Druid data warehouse. The default value is `8082`.
+This is the port to use to connect to your Druid data warehouse. The default value is `8082`. If you connect over `https`, enter the port your Druid instance serves HTTPS on.
 
 In this example, the port is `8082`
 
 ## Username
 
-This is the username of your user in Druid.
+This is the username of the Druid user Zenlytic connects as. We recommend creating a dedicated user for Zenlytic instead of using a person's login, and giving it read access only to the datasources you want to query in Zenlytic.
 
-In this example, the username is `pblankley`
+Username and password are optional in the form, but Zenlytic sends credentials only when you enter both. If your Druid instance requires authentication, enter both.
+
+In this example, the username is `zenlytic_user`
 
 ## Password
 
-This is the password associated with the user you logged in with. Enter the value in the input.
+This is the password associated with the user you entered above. Enter the value in the input.
 
 ## Advanced Settings
 
@@ -46,9 +54,17 @@ In this example, we'll use the default `/druid/v2/sql/` path.
 
 ### Scheme (optional)
 
-This is the method of connecting to your Druid data warehouse. The default is `http` and you rarely have to change this.
+This is the method of connecting to your Druid data warehouse. The default is `http`. We strongly recommend entering `https` if your Druid instance supports TLS: over `http`, the username, password and query results travel unencrypted.
 
-In this example, we'll use the default `http` scheme.
+In this example, we'll use the `https` scheme.
+
+### SSL Verify Cert (optional)
+
+When you connect over `https`, Zenlytic verifies your Druid instance's SSL certificate. This setting is on by default, and we recommend leaving it on, so Zenlytic connects only to a server that presents a valid certificate.
+
+### Extra Database Connection Context (optional)
+
+Additional Druid query context to send with Zenlytic's queries, as a valid JSON object (for example, `{"key": "value"}`). Leave this blank unless you need a specific Druid context setting.
 
 ### IP Whitelisting
 

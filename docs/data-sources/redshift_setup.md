@@ -15,30 +15,42 @@ You'll need the following information from your Redshift cluster:
 * **Host**: Your Redshift cluster endpoint
 * **Port**: Usually 5439 (default Redshift port)
 * **Database**: The database name
-* **Username**: A database user with appropriate permissions
-* **Password**: The password for the user
+* **Username**: The dedicated Zenlytic user you'll create in Step 2
+* **Password**: The password for that user
 
-## Step 2: Create a Database User (if needed)
+Zenlytic signs in to Redshift with a database username and password.
 
-If you don't have a dedicated user for Zenlytic, create one:
+## Step 2: Create a Dedicated Database User
 
+We strongly recommend creating a dedicated, read-only user for Zenlytic instead of using a personal login or an admin account. Grant it `SELECT` only on the schemas Zenlytic needs, so the connection can read your analytics data and nothing else.
+
+With a superuser (or a user that can create users), run:
+
+{% code overflow="wrap" %}
 ```sql
-CREATE USER zenlytic_user WITH PASSWORD 'your_secure_password';
-GRANT USAGE ON DATABASE your_database TO zenlytic_user;
+CREATE USER zenlytic_user WITH PASSWORD 'Your_secure_password1';
+GRANT USAGE ON SCHEMA public TO zenlytic_user;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO zenlytic_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO zenlytic_user;
 ```
+{% endcode %}
+
+Replace `public` with each schema Zenlytic should read, and repeat the `GRANT` lines for every schema. Redshift passwords must be 8 to 64 characters and include at least one uppercase letter, one lowercase letter, and one number.
+
+`ALTER DEFAULT PRIVILEGES` gives Zenlytic access to tables created later in that schema, but only tables created by the user who runs it. If other users create tables there, add `FOR USER <table_owner>` to the statement.
 
 ## Step 3: Add the Connection in Zenlytic
 
-1. In Zenlytic, go to Settings > Data Sources
-2. Click "Add Data Source"
-3. Select "Redshift" from the list
+1. In Zenlytic, go to **Settings > Database Connections**
+2. Click **Create New Database Connection**
+3. Set **Warehouse Type** to **Redshift**
 4. Enter the connection details:
-   * **Host**: Your Redshift cluster endpoint
-   * **Port**: 5439 (or your custom port)
+   * **Host**: Your Redshift cluster endpoint (the **Endpoint** value, without the port and database)
+   * **Username**: `zenlytic_user`
+   * **Password**: The password you set in Step 2
    * **Database**: Your database name
-   * **Username**: Your database username
-   * **Password**: Your database password
+   * **Port** (optional): Leave blank to use 5439, or enter your custom port
+   * **Schema** (optional): Default schema. Leave blank to use the user's default.
 
 ![Redshift Setup 1](../.gitbook/assets/redshift-setup-1.png)
 
@@ -51,8 +63,8 @@ Make sure your Redshift security group allows connections from Zenlytic's IP add
 
 ## Step 5: Test Your Connection
 
-1. Click "Test Connection" to verify it works
-2. If successful, click "Save"
+1. Click **Test Database Connection** to verify it works
+2. If successful, click **Save**
 3. You should now be able to see your Redshift tables in Zenlytic
 
 ![Redshift Setup 2](../.gitbook/assets/redshift-setup-2.png)

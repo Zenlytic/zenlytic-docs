@@ -52,14 +52,11 @@ To find your HTTP path:
 
 ![Databricks Setup 3](../.gitbook/assets/databricks-setup-3.png)
 
-## IP Whitelisting
+## IP Allowlisting
 
-If you use IP whitelisting in your data warehouse, whitelist the following IP addresses:
+We strongly recommend restricting access to your Databricks so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
 
-```
-184.73.175.163 
-18.209.132.30
-```
+In Databricks, a workspace admin adds these addresses to the workspace's IP access lists.
 
 ## Step 5: Test Your Connection
 

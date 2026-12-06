@@ -42,12 +42,13 @@ FLUSH PRIVILEGES;
 
 ![Mysql Setup 1](../.gitbook/assets/mysql-setup-1.png)
 
-## Step 4: Configure Firewall/Security
+## Step 4: IP Allowlisting
 
-Make sure your MySQL server allows connections from Zenlytic's IP addresses:
+We strongly recommend restricting access to your MySQL so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
 
-* **184.73.175.163**
-* **18.209.132.30**
+Do this wherever your database controls inbound traffic, for example your cloud firewall or security group (port 3306, or your custom port). Avoid rules that allow `0.0.0.0/0`, which accept connections from anywhere.
+
+If you connect through an SSH tunnel, allowlist these addresses on the SSH host instead.
 
 ## Step 5: Test Your Connection
 

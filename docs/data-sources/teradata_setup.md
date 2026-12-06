@@ -23,6 +23,10 @@ To connect Zenlytic to Teradata, gather the connection details from your databas
 4. Test the connection. A successful test confirms that Zenlytic can reach and authenticate to Teradata.
 5. Save the data source.
 
+## IP Allowlisting
+
+We strongly recommend restricting access to your Teradata so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
+
 ## Troubleshooting
 
-If the test fails, check the host and port, confirm the credentials and database name, and verify that the user can access the tables you intend to use. If your network restricts incoming connections, allow the addresses for your Zenlytic deployment listed in [IP Whitelisting](../authentication-and-security/ip_whitelisting.md), then test again.
+If the test fails, check the host and port, confirm the credentials and database name, and verify that the user can access the tables you intend to use. If your network restricts incoming connections, confirm that the addresses for your Zenlytic deployment listed on [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) are on your allowlist, then test again.

@@ -41,6 +41,8 @@ redirects:
   # Data Model Editor was renamed to Context Manager
   zenlytic-ui/data_model_editor: zenlytic-ui/context_manager.md
   docs/zenlytic_ui/data_model_editor: zenlytic-ui/context_manager.md
+  # Old path of the IP Allowlisting page
+  authentication-and-security/ip_whitelisting: authentication-and-security/ip_allowlisting.md
   # Workspace Manager was merged into Settings; the page now covers the
   # Organization section of Settings and was renamed to match.
   zenlytic-ui/workspace-manager: zenlytic-ui/organization.md
@@ -128,7 +130,7 @@ redirects:
   docs/legal-support: legal-and-support/customer-support-policy.md
   docs/privacy-policy: https://app.zenlytic.com/privacy-policy
   docs/data-processing-agreement: legal-and-support/legal/data-processing-addendum.md
-  docs/ip-whitelisting: authentication-and-security/ip_whitelisting.md
+  docs/ip-whitelisting: authentication-and-security/ip_allowlisting.md
   docs/identity-providers: authentication-and-security/microsoft_entra_zenlytic.md
   docs/data-sources/motherduck: data-sources/motherduck_setup.md
   docs/zenlytic_ui/compare: zenlytic-ui/using_zenlytic.md

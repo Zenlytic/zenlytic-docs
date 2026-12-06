@@ -10,6 +10,16 @@ description: >-
 
 This document will help you connect your Snowflake data warehouse to Zenlytic to access modern, LLM-powered business intelligence.
 
+## Authentication method
+
+In **Settings > Database Connections**, choose how Zenlytic signs in to Snowflake with the **Credential Type** field:
+
+* **Key Pair (recommended):** Zenlytic signs in as a Snowflake user with a private key you generate. See [Key-pair authentication](#key-pair-authentication-recommended).
+* **Password:** Zenlytic signs in as a Snowflake user with a username and password. See [Password](#password).
+* **SSO:** each Zenlytic user signs in to Snowflake with their own Microsoft Entra or Okta account, so Snowflake applies that person's own permissions. For Microsoft Entra, see [Snowflake with Microsoft Entra](../authentication-and-security/microsoft_entra_snowflake/README.md).
+
+**Credential Type** defaults to **Password**.
+
 ## Connection Name
 
 First, you'll name your connection. This name is how Zenlytic's [model](../data-modeling/model.md) connects the credentials you'll enter in the next step to your data warehouse. You can name the credential whatever you want, but we usually recommend naming it something like `my_company_name` to keep things simple.
@@ -32,11 +42,13 @@ In this example, the username is `pblankley`
 
 ## Password
 
-This is the password associated with the user you logged in with. Enter the value in the input.
+Use this field when **Credential Type** is **Password**. Enter the password of the Snowflake user above.
+
+Password sign-in is the alternative method. Use [key-pair authentication](#key-pair-authentication-recommended) when you can.
 
 ## Warehouse
 
-Warehouses in Snowflake are units of compute, not a place to store data. The default warehouse is `COMPUTE_WH`, but you can use whichever warehouse you want. To see warehouse options for your role, select from the drop-down in the Snowflake UI.
+Warehouses in Snowflake are units of compute, not a place to store data. The default warehouse is `COMPUTE_WH`, but you can use whichever warehouse you want. If you leave this field blank, Zenlytic uses `COMPUTE_WH`. To see warehouse options for your role, select from the drop-down in the Snowflake UI.
 
 ![Snowflake Setup 3](../.gitbook/assets/snowflake-setup-3.png)
 
@@ -62,9 +74,87 @@ In this example, we're using the `REPORTER` role. Note: if the role you select d
 
 This is the schema you want to use as a default. This field is optional and is usually left blank.
 
-## SSH Key Pair Connection
+## Key-pair authentication (recommended)
 
-We also offer the ability to connect with an ssh key pair in addition to username / password as shown above. To connect, contact your Zenlytic rep to get the public key to use when creating the access in Snowflake.
+With key-pair authentication, Zenlytic signs in to Snowflake with a private key instead of a password. You generate the key pair yourself, add the public key to the Snowflake user, and paste the private key into Zenlytic. Zenlytic does not provide a public key. For more detail, see Snowflake's [key-pair authentication guide](https://docs.snowflake.com/en/user-guide/key-pair-auth).
+
+### Step 1: Generate a key pair
+
+Run these commands on a computer with OpenSSL installed.
+
+To create an unencrypted private key:
+
+{% code overflow="wrap" %}
+```bash
+openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out rsa_key.p8 -nocrypt
+```
+{% endcode %}
+
+To create an encrypted private key instead, use the command below. OpenSSL asks for a passphrase. Keep it, because you'll enter it in Zenlytic.
+
+{% code overflow="wrap" %}
+```bash
+openssl genrsa 2048 | openssl pkcs8 -topk8 -v2 des3 -inform PEM -out rsa_key.p8
+```
+{% endcode %}
+
+Then create the public key from the private key:
+
+{% code overflow="wrap" %}
+```bash
+openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub
+```
+{% endcode %}
+
+Store `rsa_key.p8` somewhere secure. Anyone with the private key (and its passphrase, if it has one) can sign in to Snowflake as this user.
+
+### Step 2: Add the public key to the Snowflake user
+
+Open `rsa_key.pub` and copy the key text without the `-----BEGIN PUBLIC KEY-----` and `-----END PUBLIC KEY-----` lines. Then, with a role that can modify the user (such as `SECURITYADMIN`), run:
+
+{% code overflow="wrap" %}
+```sql
+ALTER USER zenlytic_user SET RSA_PUBLIC_KEY='MIIBIjANBgkqh...';
+```
+{% endcode %}
+
+Replace `zenlytic_user` with the Snowflake user Zenlytic connects as, and `MIIBIjANBgkqh...` with your full public key.
+
+To confirm the key is set, run:
+
+{% code overflow="wrap" %}
+```sql
+DESC USER zenlytic_user;
+```
+{% endcode %}
+
+The `RSA_PUBLIC_KEY_FP` property shows the key's fingerprint.
+
+### Step 3: Enter the private key in Zenlytic
+
+1. In Zenlytic, go to **Settings > Database Connections** and open your Snowflake connection, or click **Create New Database Connection** and set **Warehouse Type** to **Snowflake**.
+2. Set **Credential Type** to **Key Pair**.
+3. In **Private Key**, paste the entire contents of `rsa_key.p8`, including the `-----BEGIN` and `-----END` lines.
+4. If the private key is encrypted, enter its passphrase in **Private Key Password**. Leave this field blank for an unencrypted key.
+5. Fill in the other connection fields, click **Test Database Connection**, and then click **Save**.
+
+Zenlytic accepts private keys that start with `-----BEGIN PRIVATE KEY-----` (unencrypted), `-----BEGIN ENCRYPTED PRIVATE KEY-----` (encrypted, with its passphrase), or `-----BEGIN RSA PRIVATE KEY-----`.
+
+{% hint style="info" %}
+If Zenlytic shows **Zenlytic could not connect to your database**, check that:
+
+* the private key includes its `-----BEGIN` and `-----END` lines.
+* **Private Key Password** is filled in for an encrypted key, matches its passphrase, and is blank for an unencrypted key.
+* the public key set on the Snowflake user belongs to this private key.
+{% endhint %}
+
+### Rotate the key
+
+A Snowflake user can hold two public keys at once, so you can rotate without downtime:
+
+1. Generate a new key pair and set the new public key with `ALTER USER zenlytic_user SET RSA_PUBLIC_KEY_2='MIIB...';`.
+2. Paste the new private key into Zenlytic and click **Save**.
+3. Remove the old key with `ALTER USER zenlytic_user UNSET RSA_PUBLIC_KEY;`.
 
 ## IP Whitelisting
 
@@ -81,12 +171,34 @@ Look at this section if you need to create a new user for Zenlytic to use when a
 
 ### Step 1: Create a Snowflake User
 
-1. Log into your Snowflake account as an admin
-2. Go to "Users" in the admin panel
-3. Click "Create User"
-4. Set a username (e.g., "zenlytic\_user")
-5. Set a secure password
-6. Assign appropriate roles (typically "PUBLIC" and any custom roles needed)
+With a role that can create users (such as `USERADMIN` or `SECURITYADMIN`), create a service user for Zenlytic and give it a role:
+
+{% code overflow="wrap" %}
+```sql
+CREATE USER zenlytic_user
+  TYPE = SERVICE
+  DEFAULT_ROLE = <your_role_name>
+  DEFAULT_WAREHOUSE = <your_warehouse_name>;
+
+GRANT ROLE <your_role_name> TO USER zenlytic_user;
+```
+{% endcode %}
+
+A `SERVICE` user has no password. Add its public key as described in [Key-pair authentication](#key-pair-authentication-recommended).
+
+If you need to use password authentication instead, create the user with `TYPE = LEGACY_SERVICE` (or as a regular person user) and set a secure password:
+
+{% code overflow="wrap" %}
+```sql
+CREATE USER zenlytic_user
+  TYPE = LEGACY_SERVICE
+  PASSWORD = '<secure_password>'
+  DEFAULT_ROLE = <your_role_name>
+  DEFAULT_WAREHOUSE = <your_warehouse_name>;
+
+GRANT ROLE <your_role_name> TO USER zenlytic_user;
+```
+{% endcode %}
 
 ### Step 2: Grant Permissions
 

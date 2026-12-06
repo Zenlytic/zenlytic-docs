@@ -5,7 +5,7 @@ description: >-
 
 # IP Allowlisting
 
-We strongly recommend IP allowlisting for every data warehouse you connect to Zenlytic. Configure your warehouse to accept Zenlytic's connection only from the addresses below, so the connection's credentials can't be used from anywhere else. For Snowflake, see [IP Allowlisting in Snowflake Setup](../data-sources/snowflake_setup.md#ip-allowlisting) for an example network policy.
+We strongly recommend IP allowlisting for every data warehouse you connect to Zenlytic. Configure your warehouse to accept Zenlytic's connection only from the addresses below, so the connection's credentials can't be used from anywhere else.
 
 These are the IP addresses to allowlist for a Zenlytic deployment in the US. This is the default deployment area if not specified in your contract.
 

@@ -68,9 +68,7 @@ We also offer the ability to connect with an ssh key pair in addition to usernam
 
 ## IP Allowlisting
 
-We strongly recommend restricting the Zenlytic user with a Snowflake network policy that allows only Zenlytic's IP addresses. With this policy in place, the user's credentials work only from Zenlytic, so a leaked key or password can't be used from anywhere else.
-
-Zenlytic's addresses for US and EU deployments are listed on [IP Allowlisting](../authentication-and-security/ip_allowlisting.md).
+We strongly recommend restricting access to your Snowflake so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
 
 With a role that can create network policies (such as `SECURITYADMIN`), create the policy and apply it to the Zenlytic user:
 

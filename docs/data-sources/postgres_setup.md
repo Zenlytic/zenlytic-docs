@@ -45,7 +45,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO zenlytic_user;
 
 ## Step 4: IP Allowlisting
 
-We strongly recommend IP allowlisting, so your data warehouse accepts Zenlytic's connection only from Zenlytic's IP addresses. If the connection's credentials were ever exposed, they couldn't be used from anywhere else. Add the addresses for your Zenlytic deployment (US or EU), listed on [IP Allowlisting](../authentication-and-security/ip_allowlisting.md), to your warehouse's allowlist.
+We strongly recommend restricting access to your Postgres so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
 
 Do this wherever your database controls inbound traffic, for example your cloud firewall or security group (port 5432, or your custom port), and `pg_hba.conf` if you manage it yourself. Avoid rules that allow `0.0.0.0/0`, which accept connections from anywhere.
 

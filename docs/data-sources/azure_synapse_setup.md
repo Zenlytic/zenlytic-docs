@@ -42,12 +42,11 @@ GRANT SELECT ON SCHEMA::dbo TO zenlytic_user;
 
 ![Azure Synapse Setup 1](../.gitbook/assets/azure-synapse-setup-1.png)
 
-## Step 4: Configure Firewall Rules
+## Step 4: IP Allowlisting
 
-Make sure your Azure Synapse firewall allows connections from Zenlytic's IP addresses:
+We strongly recommend IP allowlisting, so your data warehouse accepts Zenlytic's connection only from Zenlytic's IP addresses. If the connection's credentials were ever exposed, they couldn't be used from anywhere else. Add the addresses for your Zenlytic deployment (US or EU), listed on [IP Allowlisting](../authentication-and-security/ip_allowlisting.md), to your warehouse's allowlist.
 
-* **184.73.175.163**
-* **18.209.132.30**
+In Azure Synapse, add a firewall rule for each address in your workspace's **Networking** settings, with the same address as the start and end IP. Avoid rules that allow all IP addresses.
 
 ## Step 5: Test Your Connection
 

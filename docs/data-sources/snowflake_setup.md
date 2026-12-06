@@ -66,14 +66,26 @@ This is the schema you want to use as a default. This field is optional and is u
 
 We also offer the ability to connect with an ssh key pair in addition to username / password as shown above. To connect, contact your Zenlytic rep to get the public key to use when creating the access in Snowflake.
 
-## IP Whitelisting
+## IP Allowlisting
 
-If you use IP whitelisting in your data warehouse, whitelist the following IP addresses:
+We strongly recommend restricting the Zenlytic user with a Snowflake network policy that allows only Zenlytic's IP addresses. With this policy in place, the user's credentials work only from Zenlytic, so a leaked key or password can't be used from anywhere else.
 
+Zenlytic's addresses for US and EU deployments are listed on [IP Allowlisting](../authentication-and-security/ip_allowlisting.md).
+
+With a role that can create network policies (such as `SECURITYADMIN`), create the policy and apply it to the Zenlytic user:
+
+{% code overflow="wrap" %}
+```sql
+CREATE NETWORK POLICY zenlytic_policy
+  ALLOWED_IP_LIST = ('<zenlytic_ip_1>', '<zenlytic_ip_2>');
+
+ALTER USER zenlytic_user SET NETWORK_POLICY = zenlytic_policy;
 ```
-184.73.175.163 
-18.209.132.30
-```
+{% endcode %}
+
+Replace `zenlytic_user` with the Snowflake user Zenlytic connects as, and `<zenlytic_ip_1>` and `<zenlytic_ip_2>` with the addresses for your Zenlytic deployment (US or EU) from [IP Allowlisting](../authentication-and-security/ip_allowlisting.md).
+
+If your account already has an account-level network policy, add Zenlytic's addresses to its allowed list too. If you use the **SSO** credential type, Zenlytic queries Snowflake as each person's own Snowflake user, so add Zenlytic's addresses to the network policy that applies to those users.
 
 ## I need to create a user for Zenlytic
 

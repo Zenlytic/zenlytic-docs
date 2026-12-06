@@ -44,12 +44,11 @@ GRANT SELECT ON SCHEMA::dbo TO zenlytic_user;
 
 ![Sql Server Setup 1](../.gitbook/assets/sql-server-setup-1.png)
 
-## Step 4: Configure Firewall/Security
+## Step 4: IP Allowlisting
 
-Make sure your SQL Server allows connections from Zenlytic's IP addresses:
+We strongly recommend IP allowlisting, so your data warehouse accepts Zenlytic's connection only from Zenlytic's IP addresses. If the connection's credentials were ever exposed, they couldn't be used from anywhere else. Add the addresses for your Zenlytic deployment (US or EU), listed on [IP Allowlisting](../authentication-and-security/ip_allowlisting.md), to your warehouse's allowlist.
 
-* **184.73.175.163**
-* **18.209.132.30**
+Do this wherever your server controls inbound traffic, for example Windows Firewall, your cloud firewall, or your security group (port 1433, or your custom port). Avoid rules that allow `0.0.0.0/0`, which accept connections from anywhere.
 
 ## Step 5: Test Your Connection
 

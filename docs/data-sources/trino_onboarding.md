@@ -50,11 +50,6 @@ This is the method of connecting to your Trino data warehouse. The default is `h
 
 In this example, we'll use the default `http` scheme.
 
-### IP Whitelisting
+### IP Allowlisting
 
-If you use IP whitelisting in your data warehouse, whitelist the following IP addresses:
-
-```
-184.73.175.163 
-18.209.132.30
-```
+We strongly recommend IP allowlisting, so your data warehouse accepts Zenlytic's connection only from Zenlytic's IP addresses. If the connection's credentials were ever exposed, they couldn't be used from anywhere else. Add the addresses for your Zenlytic deployment (US or EU), listed on [IP Allowlisting](../authentication-and-security/ip_allowlisting.md), to your warehouse's allowlist.

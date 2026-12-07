@@ -21,23 +21,13 @@ If you leave **Authentication Method** blank, Zenlytic uses **Service Account**.
 
 Create a service account used only by Zenlytic, rather than reusing an existing account or a person's login. This keeps Zenlytic's access separate, so you can see what it does and revoke it on its own.
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/)
-2. Navigate to "IAM & Admin" > "Service Accounts"
-3. Click "Create Service Account"
-4. Give it a name (e.g., "zenlytic-service-account")
-5. Click "Create and Continue"
-6. For the roles, select "BigQuery Data Viewer" and "BigQuery User". Don't grant "BigQuery Admin" or other broad roles: Zenlytic only needs to read your data and run queries.
-7. Click "Continue" and then "Done"
+Follow Google Cloud's guide to [create a service account](https://cloud.google.com/iam/docs/service-accounts-create), giving it a name such as `zenlytic`. Grant it only the **BigQuery Data Viewer** and **BigQuery User** roles described in [Step 4](#step-4-configure-permissions). Don't grant **BigQuery Admin** or other broad roles: Zenlytic only needs to read your data and run queries.
 
 ## Step 2: Create and Download the Key
 
 Skip this step if you use Workload Identity Federation.
 
-1. Find your service account in the list and click on it
-2. Go to the "Keys" tab
-3. Click "Add Key" > "Create New Key"
-4. Choose "JSON" format
-5. Click "Create" - this will download the JSON key file
+Follow Google Cloud's guide to [create a service account key](https://cloud.google.com/iam/docs/keys-create-delete), choosing the **JSON** key type. You'll paste the contents of the downloaded JSON file into Zenlytic in Step 3.
 
 Anyone with this key file can query BigQuery as the service account. Store it securely, and delete the downloaded copy once you've added it to Zenlytic.
 
@@ -62,6 +52,8 @@ Give the service account (or, for Workload Identity Federation, the federated pr
 * **BigQuery User** (`roles/bigquery.user`) on the project used for billing, so Zenlytic can run queries
 * **BigQuery Data Viewer** (`roles/bigquery.dataViewer`) on the data Zenlytic should read. To limit access further, grant this role on specific datasets instead of the whole project.
 * If you entered **Data Project ID(s)**, grant **BigQuery Data Viewer** in each of those projects as well
+
+To grant these roles on a project or on individual datasets, follow Google Cloud's guide to [controlling access to BigQuery resources with IAM](https://cloud.google.com/bigquery/docs/control-access-to-resources-iam).
 
 ## Step 5: Test Your Connection
 

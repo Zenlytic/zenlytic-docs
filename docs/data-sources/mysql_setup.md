@@ -28,13 +28,13 @@ With a user that can create users, run:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE USER 'zenlytic_user'@'%' IDENTIFIED BY 'your_secure_password';
-GRANT SELECT ON your_database.* TO 'zenlytic_user'@'%';
+CREATE USER 'your_username'@'%' IDENTIFIED BY 'your_secure_password';
+GRANT SELECT ON your_database.* TO 'your_username'@'%';
 FLUSH PRIVILEGES;
 ```
 {% endcode %}
 
-Replace `your_database` with each database Zenlytic should read. For other options, see MySQL's [CREATE USER](https://dev.mysql.com/doc/refman/8.4/en/create-user.html) reference.
+Replace `your_username` with a name you choose for this user and `your_database` with each database Zenlytic should read. For other options, see MySQL's [CREATE USER](https://dev.mysql.com/doc/refman/8.4/en/create-user.html) reference.
 
 MySQL can also restrict where a user signs in from. To accept this user only from Zenlytic, set its host part to Zenlytic's IP addresses (see [IP Allowlisting](#step-4-ip-allowlisting)) instead of `'%'`, as described in MySQL's [account names](https://dev.mysql.com/doc/refman/8.4/en/account-names.html) reference. If you connect through an SSH tunnel, use the SSH host's address instead.
 
@@ -45,7 +45,7 @@ MySQL can also restrict where a user signs in from. To accept this user only fro
 3. Set **Warehouse Type** to **MySQL**
 4. Enter the connection details:
    * **Host**: Your MySQL server hostname
-   * **Username**: `zenlytic_user`
+   * **Username**: The username you created in Step 2
    * **Password**: The password you set in Step 2
    * **Database**: Your database name
    * **Port** (optional): Leave blank to use 3306, or enter your custom port

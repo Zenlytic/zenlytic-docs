@@ -50,11 +50,6 @@ This is the method of connecting to your Druid data warehouse. The default is `h
 
 In this example, we'll use the default `http` scheme.
 
-### IP Whitelisting
+### IP Allowlisting
 
-If you use IP whitelisting in your data warehouse, whitelist the following IP addresses:
-
-```
-184.73.175.163 
-18.209.132.30
-```
+We strongly recommend that you allow Zenlytic to connect to your Druid only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.

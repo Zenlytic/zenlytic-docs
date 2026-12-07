@@ -42,12 +42,16 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO zenlytic_user;
 
 ![Redshift Setup 1](../.gitbook/assets/redshift-setup-1.png)
 
-## Step 4: Configure Security Group
+## Step 4: IP Allowlisting
 
-Make sure your Redshift security group allows connections from Zenlytic's IP addresses:
+We strongly recommend that you allow Zenlytic to connect to your Redshift only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.
 
-* **184.73.175.163**
-* **18.209.132.30**
+In Redshift, the allowlist is the cluster's VPC security group. Add one inbound rule for each address:
+
+* **Type**: Redshift (TCP, port 5439, or your custom port)
+* **Source**: the address followed by `/32`, for example `<zenlytic_ip_address>/32`
+
+Avoid rules that allow `0.0.0.0/0`, which accept connections from anywhere.
 
 ## Step 5: Test Your Connection
 

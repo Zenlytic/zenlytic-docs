@@ -27,57 +27,33 @@ You'll need the following information from your Azure Synapse workspace:
 
 ## Step 2: Create a Dedicated Identity for Zenlytic
 
-We strongly recommend a dedicated, read-only identity for Zenlytic instead of a personal login or an admin account. Grant it `SELECT` only on the schemas Zenlytic needs, so the connection can read your analytics data and nothing else.
-
-### Microsoft Entra Service Principal (recommended)
-
-1. In the Microsoft Entra admin center, go to **App registrations** and create a new registration, for example `zenlytic`. Copy its **Application (client) ID**.
-2. In the app registration, open **Certificates & secrets** and create a new client secret. Copy the secret's **Value** (not its ID). You can't see the value again after you leave the page.
-3. Connect to your Synapse database as a Microsoft Entra admin and create a user for the application, using the app registration's name:
+We strongly recommend a dedicated, read-only identity for Zenlytic instead of a personal login or an admin account. Grant it `SELECT` only on the schemas Zenlytic needs, so the connection can read your analytics data and nothing else. For example, to let the user read the `dbo` schema:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE USER [zenlytic] FROM EXTERNAL PROVIDER;
 GRANT SELECT ON SCHEMA::dbo TO [zenlytic];
 ```
 {% endcode %}
 
-Replace `dbo` with each schema Zenlytic should read, repeating the `GRANT` line for every schema. For a Microsoft Fabric warehouse, give the service principal access to the warehouse by following Microsoft's documentation for service principals in Fabric.
+Replace `zenlytic` with your user's name and `dbo` with each schema Zenlytic should read.
 
-Client secrets expire. Before yours does, create a new secret, enter it in Zenlytic, save the connection, and then delete the old secret.
+### Microsoft Entra Service Principal (recommended)
+
+Register an application for Zenlytic in Microsoft Entra ID and create a client secret for it, following Microsoft's guides to [register an application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) and [add a client secret](https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials). Copy the application's **Application (client) ID** and the secret's **Value** (not its Secret ID); you'll enter both in Zenlytic.
+
+Then create a database user for the application and grant it read access, following Microsoft's guide to [Microsoft Entra authentication for Synapse SQL](https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/active-directory-authentication). For a Microsoft Fabric warehouse, follow Microsoft's guide to [service principals in Fabric Data Warehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/service-principals) instead.
+
+Client secrets expire. Before yours does, create a new secret, paste its value into **Client Secret** in Zenlytic, and save the connection. Then delete the old secret.
 
 ### Microsoft Entra Password
 
-Connect to your Synapse database as a Microsoft Entra admin and create a user for a dedicated Microsoft Entra account (not a person's own account):
-
-{% code overflow="wrap" %}
-```sql
-CREATE USER [zenlytic@yourcompany.com] FROM EXTERNAL PROVIDER;
-GRANT SELECT ON SCHEMA::dbo TO [zenlytic@yourcompany.com];
-```
-{% endcode %}
+Use a dedicated Microsoft Entra account for Zenlytic (not a person's own account), and create a database user for it with read access, following Microsoft's guide to [Microsoft Entra authentication for Synapse SQL](https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/active-directory-authentication).
 
 The account must not require multi-factor authentication.
 
 ### Password (SQL authentication)
 
-Connect to the `master` database and create a login:
-
-{% code overflow="wrap" %}
-```sql
-CREATE LOGIN zenlytic_user WITH PASSWORD = 'your_secure_password';
-```
-{% endcode %}
-
-Then connect to your database and create a user for that login:
-
-{% code overflow="wrap" %}
-```sql
-CREATE USER zenlytic_user FOR LOGIN zenlytic_user;
-GRANT CONNECT TO zenlytic_user;
-GRANT SELECT ON SCHEMA::dbo TO zenlytic_user;
-```
-{% endcode %}
+Create a SQL login and a database user for it, following Microsoft's guide to [SQL authentication in Azure Synapse Analytics](https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/sql-authentication). Give the user the `CONNECT` permission and `SELECT` on the schemas Zenlytic should read.
 
 ## Step 3: Add the Connection in Zenlytic
 

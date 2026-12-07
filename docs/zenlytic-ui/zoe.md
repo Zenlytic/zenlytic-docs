@@ -84,6 +84,10 @@ If Zoë has finished responding but the answer did not meet your expectations, u
 
 At any point while Zoë is responding, click the Pause button in the lower right of the Chat input to cause Zoë to quickly exit out of the current task and allow submission of a new user message.
 
+## Language
+
+The Zenlytic interface is in English, and there's no setting to change its language. You can still chat with Zoë in any language: ask in your language and Zoë replies in it. Field and metric names come from your data model, so they appear the way your team named them. To have Zoë always answer in a specific language, an admin can add that instruction to the workspace system prompt (see [How to Steer Zoë's Answers](../tips-and-tricks/zoe_context_ingestion.md)).
+
 ## Dashboards (legacy)
 
 Dashboards have been replaced by [Artifacts](artifacts.md) for new visual outputs. Existing dashboards continue to work — Zoë can still search them and answer questions like "What dashboards do we have for revenue and plan?" — but new work should be built as Artifacts, which support richer output types, [Live Queries](artifacts.md#live-queries), versioning, scheduled rebuilds, and delivery.

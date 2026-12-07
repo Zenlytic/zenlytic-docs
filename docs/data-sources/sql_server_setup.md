@@ -32,11 +32,11 @@ To create the login and user, follow Microsoft's guides to [create a login](http
 
 {% code overflow="wrap" %}
 ```sql
-GRANT SELECT ON SCHEMA::dbo TO your_username;
+GRANT SELECT ON SCHEMA::dbo TO <service_username>;
 ```
 {% endcode %}
 
-Replace `your_username` with the name you chose for the database user and `dbo` with each schema Zenlytic should read.
+Replace `<service_username>` with the name you chose for the database user and `dbo` with each schema Zenlytic should read.
 
 ## Step 3: Add the Connection in Zenlytic
 

@@ -76,65 +76,19 @@ This is the schema you want to use as a default. This field is optional and is u
 
 ## Key-pair authentication (recommended)
 
-With key-pair authentication, Zenlytic signs in to Snowflake with a private key instead of a password. You generate the key pair yourself, add the public key to the Snowflake user, and paste the private key into Zenlytic. Zenlytic does not provide a public key. For more detail, see Snowflake's [key-pair authentication guide](https://docs.snowflake.com/en/user-guide/key-pair-auth).
+With key-pair authentication, Zenlytic signs in to Snowflake with a private key instead of a password. You generate the key pair yourself, add the public key to the Snowflake user, and paste the private key into Zenlytic. Zenlytic does not provide a public key.
 
-### Step 1: Generate a key pair
+### Step 1: Set up the key pair in Snowflake
 
-Run these commands on a computer with OpenSSL installed.
+Follow Snowflake's [key-pair authentication guide](https://docs.snowflake.com/en/user-guide/key-pair-auth) to generate a key pair and assign the public key to the Snowflake user Zenlytic connects as.
 
-To create an unencrypted private key:
+The private key can be unencrypted or encrypted. If you encrypt it, keep its passphrase, because you'll enter it in Zenlytic. Store the private key somewhere secure. Anyone with the private key (and its passphrase, if it has one) can sign in to Snowflake as this user.
 
-{% code overflow="wrap" %}
-```bash
-openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out rsa_key.p8 -nocrypt
-```
-{% endcode %}
-
-To create an encrypted private key instead, use the command below. OpenSSL asks for a passphrase. Keep it, because you'll enter it in Zenlytic.
-
-{% code overflow="wrap" %}
-```bash
-openssl genrsa 2048 | openssl pkcs8 -topk8 -v2 des3 -inform PEM -out rsa_key.p8
-```
-{% endcode %}
-
-Then create the public key from the private key:
-
-{% code overflow="wrap" %}
-```bash
-openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub
-```
-{% endcode %}
-
-Store `rsa_key.p8` somewhere secure. Anyone with the private key (and its passphrase, if it has one) can sign in to Snowflake as this user.
-
-### Step 2: Add the public key to the Snowflake user
-
-Open `rsa_key.pub` and copy the key text without the `-----BEGIN PUBLIC KEY-----` and `-----END PUBLIC KEY-----` lines. Then, with a role that can modify the user (such as `SECURITYADMIN`), run:
-
-{% code overflow="wrap" %}
-```sql
-ALTER USER zenlytic_user SET RSA_PUBLIC_KEY='MIIBIjANBgkqh...';
-```
-{% endcode %}
-
-Replace `zenlytic_user` with the Snowflake user Zenlytic connects as, and `MIIBIjANBgkqh...` with your full public key.
-
-To confirm the key is set, run:
-
-{% code overflow="wrap" %}
-```sql
-DESC USER zenlytic_user;
-```
-{% endcode %}
-
-The `RSA_PUBLIC_KEY_FP` property shows the key's fingerprint.
-
-### Step 3: Enter the private key in Zenlytic
+### Step 2: Enter the private key in Zenlytic
 
 1. In Zenlytic, go to **Settings > Database Connections** and open your Snowflake connection, or click **Create New Database Connection** and set **Warehouse Type** to **Snowflake**.
 2. Set **Credential Type** to **Key Pair**.
-3. In **Private Key**, paste the entire contents of `rsa_key.p8`, including the `-----BEGIN` and `-----END` lines.
+3. In **Private Key**, paste the entire contents of the private key file, including the `-----BEGIN` and `-----END` lines.
 4. If the private key is encrypted, enter its passphrase in **Private Key Password**. Leave this field blank for an unencrypted key.
 5. Fill in the other connection fields, click **Test Database Connection**, and then click **Save**.
 
@@ -150,11 +104,7 @@ If Zenlytic shows **Zenlytic could not connect to your database**, check that:
 
 ### Rotate the key
 
-A Snowflake user can hold two public keys at once, so you can rotate without downtime:
-
-1. Generate a new key pair and set the new public key with `ALTER USER zenlytic_user SET RSA_PUBLIC_KEY_2='MIIB...';`.
-2. Paste the new private key into Zenlytic and click **Save**.
-3. Remove the old key with `ALTER USER zenlytic_user UNSET RSA_PUBLIC_KEY;`.
+Snowflake lets a user hold two public keys at once, so you can rotate without downtime. Follow the key rotation steps in Snowflake's [key-pair authentication guide](https://docs.snowflake.com/en/user-guide/key-pair-auth). Once the new public key is set on the user, paste the new private key into Zenlytic and click **Save**, then remove the old public key in Snowflake.
 
 ## IP Whitelisting
 
@@ -171,34 +121,9 @@ Look at this section if you need to create a new user for Zenlytic to use when a
 
 ### Step 1: Create a Snowflake User
 
-With a role that can create users (such as `USERADMIN` or `SECURITYADMIN`), create a service user for Zenlytic and give it a role:
+Create a dedicated user for Zenlytic and grant it a role, following Snowflake's [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user) reference. Set the user's default role and default warehouse to the ones Zenlytic should use.
 
-{% code overflow="wrap" %}
-```sql
-CREATE USER zenlytic_user
-  TYPE = SERVICE
-  DEFAULT_ROLE = <your_role_name>
-  DEFAULT_WAREHOUSE = <your_warehouse_name>;
-
-GRANT ROLE <your_role_name> TO USER zenlytic_user;
-```
-{% endcode %}
-
-A `SERVICE` user has no password. Add its public key as described in [Key-pair authentication](#key-pair-authentication-recommended).
-
-If you need to use password authentication instead, create the user with `TYPE = LEGACY_SERVICE` (or as a regular person user) and set a secure password:
-
-{% code overflow="wrap" %}
-```sql
-CREATE USER zenlytic_user
-  TYPE = LEGACY_SERVICE
-  PASSWORD = '<secure_password>'
-  DEFAULT_ROLE = <your_role_name>
-  DEFAULT_WAREHOUSE = <your_warehouse_name>;
-
-GRANT ROLE <your_role_name> TO USER zenlytic_user;
-```
-{% endcode %}
+For key-pair authentication, you can create it as a service user (`TYPE = SERVICE`). A service user has no password, so add its public key as described in [Key-pair authentication](#key-pair-authentication-recommended). If you use password authentication instead, create the user with a type that allows password sign-in. Snowflake's CREATE USER reference lists the user types.
 
 ### Step 2: Grant Permissions
 

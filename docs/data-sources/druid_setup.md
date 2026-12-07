@@ -34,7 +34,7 @@ In this example, the port is `8082`
 
 ## Username
 
-This is the username of the Druid user Zenlytic connects as. We recommend creating a dedicated user for Zenlytic instead of using a person's login, and giving it read access only to the datasources you want to query in Zenlytic.
+This is the username of the Druid user Zenlytic connects as. We recommend creating a dedicated user for Zenlytic instead of using a person's login, and giving it read access only to the datasources you want to query in Zenlytic. To create the user and grant it read access, follow Druid's [user authentication and authorization guide](https://druid.apache.org/docs/latest/operations/security-user-auth/).
 
 Username and password are optional in the form, but Zenlytic sends credentials only when you enter both. If your Druid instance requires authentication, enter both.
 

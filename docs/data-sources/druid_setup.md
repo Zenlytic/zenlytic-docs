@@ -38,7 +38,7 @@ This is the username of the Druid user Zenlytic connects as. We recommend creati
 
 Username and password are optional in the form, but Zenlytic sends credentials only when you enter both. If your Druid instance requires authentication, enter both.
 
-In this example, the username is `zenlytic_user`
+Enter the username you chose when you created the user, for example `<your_username>`.
 
 ## Password
 

@@ -31,11 +31,11 @@ We strongly recommend a dedicated, read-only identity for Zenlytic instead of a 
 
 {% code overflow="wrap" %}
 ```sql
-GRANT SELECT ON SCHEMA::dbo TO [your_username];
+GRANT SELECT ON SCHEMA::dbo TO [<service_username>];
 ```
 {% endcode %}
 
-Replace `your_username` with the name of the database user you create for Zenlytic and `dbo` with each schema Zenlytic should read.
+Replace `<service_username>` with the name of the database user you create for Zenlytic and `dbo` with each schema Zenlytic should read.
 
 ### Microsoft Entra Service Principal (recommended)
 

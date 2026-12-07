@@ -15,30 +15,40 @@ You'll need the following information from your MySQL database:
 * **Host**: Your MySQL server hostname or IP address
 * **Port**: Usually 3306 (default MySQL port)
 * **Database**: The database name
-* **Username**: A database user with appropriate permissions
-* **Password**: The password for the user
+* **Username**: The dedicated Zenlytic user you'll create in Step 2
+* **Password**: The password for that user
 
-## Step 2: Create a Database User (if needed)
+Zenlytic signs in to MySQL with a database username and password. If your database isn't reachable from the internet, Zenlytic can connect through an SSH tunnel. See [Connect through an SSH tunnel](#connect-through-an-ssh-tunnel-optional).
 
-If you don't have a dedicated user for Zenlytic, create one:
+## Step 2: Create a Dedicated Database User
 
+We strongly recommend creating a dedicated, read-only user for Zenlytic instead of using a personal login or an admin account. Grant it `SELECT` only on the databases Zenlytic needs, so the connection can read your analytics data and nothing else.
+
+With a user that can create users, run:
+
+{% code overflow="wrap" %}
 ```sql
-CREATE USER 'zenlytic_user'@'%' IDENTIFIED BY 'your_secure_password';
-GRANT SELECT ON your_database.* TO 'zenlytic_user'@'%';
+CREATE USER '<service_username>'@'%' IDENTIFIED BY 'your_secure_password';
+GRANT SELECT ON your_database.* TO '<service_username>'@'%';
 FLUSH PRIVILEGES;
 ```
+{% endcode %}
+
+Replace `<service_username>` with a name you choose for this user and `your_database` with each database Zenlytic should read. For other options, see MySQL's [CREATE USER](https://dev.mysql.com/doc/refman/8.4/en/create-user.html) reference.
+
+MySQL can also restrict where a user signs in from. To accept this user only from Zenlytic, set its host part to Zenlytic's IP addresses (see [IP Allowlisting](#step-4-ip-allowlisting)) instead of `'%'`, as described in MySQL's [account names](https://dev.mysql.com/doc/refman/8.4/en/account-names.html) reference. If you connect through an SSH tunnel, use the SSH host's address instead.
 
 ## Step 3: Add the Connection in Zenlytic
 
-1. In Zenlytic, go to Settings > Data Sources
-2. Click "Add Data Source"
-3. Select "MySQL" from the list
+1. In Zenlytic, go to **Settings > Database Connections**
+2. Click **Create New Database Connection**
+3. Set **Warehouse Type** to **MySQL**
 4. Enter the connection details:
    * **Host**: Your MySQL server hostname
-   * **Port**: 3306 (or your custom port)
+   * **Username**: The username you created in Step 2
+   * **Password**: The password you set in Step 2
    * **Database**: Your database name
-   * **Username**: Your database username
-   * **Password**: Your database password
+   * **Port** (optional): Leave blank to use 3306, or enter your custom port
 
 ![Mysql Setup 1](../.gitbook/assets/mysql-setup-1.png)
 
@@ -52,9 +62,23 @@ If you connect through an SSH tunnel, allowlist these addresses on the SSH host 
 
 ## Step 5: Test Your Connection
 
-1. Click "Test Connection" to verify it works
-2. If successful, click "Save"
+1. Click **Test Database Connection** to verify it works
+2. If successful, click **Save**
 3. You should now be able to see your MySQL tables in Zenlytic
+
+## Connect through an SSH tunnel (optional)
+
+If your database is in a private network, Zenlytic can reach it through an SSH host (a bastion or jump host) that can reach the database. Zenlytic opens an SSH connection to that host and connects to the database from there.
+
+1. On the SSH host, create a user for Zenlytic and authorize a key pair for it. Follow your SSH host's or cloud provider's documentation, or OpenSSH's [ssh-keygen](https://man.openbsd.org/ssh-keygen) manual. Zenlytic accepts RSA and Ed25519 private keys.
+2. Allow inbound SSH to the SSH host from Zenlytic's IP addresses only (see [IP Allowlisting](#step-4-ip-allowlisting)), and allow the database to accept connections from the SSH host.
+3. In the connection's **Advanced Settings**, fill in:
+   * **SSH Tunnel Host**: The SSH host's address
+   * **SSH Tunnel User**: The user you created on the SSH host
+   * **SSH Tunnel Private Key**: The private key, including its `-----BEGIN` and `-----END` lines
+   * **SSH Tunnel Password**: Use only instead of a private key. We recommend a private key.
+   * **SSH Tunnel Port** (optional): Leave blank to use 22
+4. Set **Host** and **Port** to the database's address as the SSH host sees it.
 
 ## Troubleshooting
 
@@ -65,4 +89,4 @@ If you encounter connection issues:
 3. Ensure the user has the necessary permissions
 4. Verify the database name and credentials are correct
 5. Check that MySQL is configured to accept remote connections
-6. Ensure the user is allowed to connect from any host (`'%'`)
+6. Ensure the user is allowed to connect from Zenlytic's IP addresses (or from `'%'`, or from the SSH host if you use a tunnel)

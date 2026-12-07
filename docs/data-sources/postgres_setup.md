@@ -28,15 +28,15 @@ With a user that can create roles, run:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE USER zenlytic_user WITH PASSWORD 'your_secure_password';
-GRANT CONNECT ON DATABASE your_database TO zenlytic_user;
-GRANT USAGE ON SCHEMA public TO zenlytic_user;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO zenlytic_user;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO zenlytic_user;
+CREATE USER your_username WITH PASSWORD 'your_secure_password';
+GRANT CONNECT ON DATABASE your_database TO your_username;
+GRANT USAGE ON SCHEMA public TO your_username;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO your_username;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO your_username;
 ```
 {% endcode %}
 
-Replace `your_database` with your database name and `public` with each schema Zenlytic should read, repeating the schema lines for every schema. For other options, see PostgreSQL's [CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html) reference.
+Replace `your_username` with a name you choose for this user, `your_database` with your database name, and `public` with each schema Zenlytic should read, repeating the schema lines for every schema. For other options, see PostgreSQL's [CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html) reference.
 
 So that Zenlytic can read tables created later, give it `SELECT` on future tables in those schemas, including tables other roles create. See PostgreSQL's [ALTER DEFAULT PRIVILEGES](https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html) reference.
 
@@ -47,7 +47,7 @@ So that Zenlytic can read tables created later, give it `SELECT` on future table
 3. Set **Warehouse Type** to **Postgres**
 4. Enter the connection details:
    * **Host**: Your PostgreSQL server hostname
-   * **Username**: `zenlytic_user`
+   * **Username**: The username you created in Step 2
    * **Password**: The password you set in Step 2
    * **Database**: Your database name
    * **Port** (optional): Leave blank to use 5432, or enter your custom port

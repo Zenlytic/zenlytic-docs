@@ -28,14 +28,14 @@ With a superuser (or a user that can create users), run:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE USER zenlytic_user WITH PASSWORD 'Your_secure_password1';
-GRANT USAGE ON SCHEMA public TO zenlytic_user;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO zenlytic_user;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO zenlytic_user;
+CREATE USER your_username WITH PASSWORD 'Your_secure_password1';
+GRANT USAGE ON SCHEMA public TO your_username;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO your_username;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO your_username;
 ```
 {% endcode %}
 
-Replace `public` with each schema Zenlytic should read, and repeat the `GRANT` lines for every schema. For password requirements and other options, see Amazon Redshift's [CREATE USER](https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_USER.html) reference.
+Replace `your_username` with a name you choose for this user and `public` with each schema Zenlytic should read, and repeat the `GRANT` lines for every schema. For password requirements and other options, see Amazon Redshift's [CREATE USER](https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_USER.html) reference.
 
 So that Zenlytic can read tables created later, give it `SELECT` on future tables in those schemas, including tables other users create. See Amazon Redshift's [ALTER DEFAULT PRIVILEGES](https://docs.aws.amazon.com/redshift/latest/dg/r_ALTER_DEFAULT_PRIVILEGES.html) reference.
 
@@ -46,7 +46,7 @@ So that Zenlytic can read tables created later, give it `SELECT` on future table
 3. Set **Warehouse Type** to **Redshift**
 4. Enter the connection details:
    * **Host**: Your Redshift cluster endpoint (the **Endpoint** value, without the port and database)
-   * **Username**: `zenlytic_user`
+   * **Username**: The username you created in Step 2
    * **Password**: The password you set in Step 2
    * **Database**: Your database name
    * **Port** (optional): Leave blank to use 5439, or enter your custom port

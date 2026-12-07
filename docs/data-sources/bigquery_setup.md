@@ -21,7 +21,7 @@ If you leave **Authentication Method** blank, Zenlytic uses **Service Account**.
 
 Create a service account used only by Zenlytic, rather than reusing an existing account or a person's login. This keeps Zenlytic's access separate, so you can see what it does and revoke it on its own.
 
-Follow Google Cloud's guide to [create a service account](https://cloud.google.com/iam/docs/service-accounts-create), giving it a name such as `zenlytic`. Grant it only the **BigQuery Data Viewer** and **BigQuery User** roles described in [Step 4](#step-4-configure-permissions). Don't grant **BigQuery Admin** or other broad roles: Zenlytic only needs to read your data and run queries.
+Follow Google Cloud's guide to [create a service account](https://cloud.google.com/iam/docs/service-accounts-create), giving it a name you choose (for example, `<your_service_account_name>`). Grant it only the **BigQuery Data Viewer** and **BigQuery User** roles described in [Step 4](#step-4-configure-permissions). Don't grant **BigQuery Admin** or other broad roles: Zenlytic only needs to read your data and run queries.
 
 ## Step 2: Create and Download the Key
 

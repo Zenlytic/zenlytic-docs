@@ -28,13 +28,13 @@ With a user that can create users, run:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE USER 'your_username'@'%' IDENTIFIED BY 'your_secure_password';
-GRANT SELECT ON your_database.* TO 'your_username'@'%';
+CREATE USER '<service_username>'@'%' IDENTIFIED BY 'your_secure_password';
+GRANT SELECT ON your_database.* TO '<service_username>'@'%';
 FLUSH PRIVILEGES;
 ```
 {% endcode %}
 
-Replace `your_username` with a name you choose for this user and `your_database` with each database Zenlytic should read. For other options, see MySQL's [CREATE USER](https://dev.mysql.com/doc/refman/8.4/en/create-user.html) reference.
+Replace `<service_username>` with a name you choose for this user and `your_database` with each database Zenlytic should read. For other options, see MySQL's [CREATE USER](https://dev.mysql.com/doc/refman/8.4/en/create-user.html) reference.
 
 MySQL can also restrict where a user signs in from. To accept this user only from Zenlytic, set its host part to Zenlytic's IP addresses (see [IP Allowlisting](#step-4-ip-allowlisting)) instead of `'%'`, as described in MySQL's [account names](https://dev.mysql.com/doc/refman/8.4/en/account-names.html) reference. If you connect through an SSH tunnel, use the SSH host's address instead.
 

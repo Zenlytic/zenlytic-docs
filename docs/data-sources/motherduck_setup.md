@@ -10,13 +10,7 @@ To connect Zenlytic to MotherDuck, you'll configure the connection using a servi
 
 ## Step 1: Create a Service Token
 
-1. Log into your MotherDuck account
-2. Go to Settings > Service Tokens
-3. Click "Create Service Token"
-4. Give it a name (e.g., "Zenlytic Integration")
-5. Set appropriate permissions (read access to your databases)
-6. Click "Create"
-7. Copy the token (you won't be able to see it again)
+Follow MotherDuck's [authentication guide](https://motherduck.com/docs/key-tasks/authenticating-and-connecting-to-motherduck/authenticating-to-motherduck/) to create an access token, and copy it when MotherDuck shows it. You'll paste it into the **Service token** field in Zenlytic. To create the token for an account used only by Zenlytic, see MotherDuck's guide to [service accounts](https://motherduck.com/docs/key-tasks/service-accounts-guide/create-and-configure-service-accounts/).
 
 Anyone with this token can access your MotherDuck data. Store it securely, and don't share it outside the Zenlytic connection settings.
 

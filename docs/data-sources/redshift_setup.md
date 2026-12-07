@@ -35,9 +35,9 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO zenlytic_use
 ```
 {% endcode %}
 
-Replace `public` with each schema Zenlytic should read, and repeat the `GRANT` lines for every schema. Redshift passwords must be 8 to 64 characters and include at least one uppercase letter, one lowercase letter, and one number.
+Replace `public` with each schema Zenlytic should read, and repeat the `GRANT` lines for every schema. For password requirements and other options, see Amazon Redshift's [CREATE USER](https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_USER.html) reference.
 
-`ALTER DEFAULT PRIVILEGES` gives Zenlytic access to tables created later in that schema, but only tables created by the user who runs it. If other users create tables there, add `FOR USER <table_owner>` to the statement.
+So that Zenlytic can read tables created later, give it `SELECT` on future tables in those schemas, including tables other users create. See Amazon Redshift's [ALTER DEFAULT PRIVILEGES](https://docs.aws.amazon.com/redshift/latest/dg/r_ALTER_DEFAULT_PRIVILEGES.html) reference.
 
 ## Step 3: Add the Connection in Zenlytic
 

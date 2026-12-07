@@ -18,25 +18,25 @@ You'll need the following information from your SQL Server instance:
 * **Username**: The dedicated Zenlytic login you'll create in Step 2
 * **Password**: The password for that login
 
-Zenlytic signs in with SQL Server authentication (a SQL login and password), so SQL Server must allow SQL Server authentication (mixed mode). Windows authentication isn't supported.
+Zenlytic signs in with SQL Server authentication (a SQL login and password), so SQL Server must allow SQL Server authentication (mixed mode). Windows authentication isn't supported. To check or change this setting, see Microsoft's guide to [changing the server authentication mode](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/change-server-authentication-mode).
 
 ## Step 2: Create a Dedicated Database User
 
 We strongly recommend creating a dedicated, read-only login for Zenlytic instead of using a personal login or an admin account such as `sa`. Grant it `SELECT` only on the schemas Zenlytic needs, so the connection can read your analytics data and nothing else.
 
-With a login that can create logins and users, run:
+To create the login and user, follow Microsoft's guides to [create a login](https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/create-a-login) and [create a database user](https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/create-a-database-user). Zenlytic needs:
+
+* A login that uses SQL Server authentication (a login name and password), not a Windows login
+* A user for that login in the database Zenlytic connects to, with the `CONNECT` permission
+* `SELECT` on each schema Zenlytic should read, for example:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE LOGIN zenlytic_user WITH PASSWORD = 'your_secure_password';
-USE your_database;
-CREATE USER zenlytic_user FOR LOGIN zenlytic_user;
-GRANT CONNECT TO zenlytic_user;
 GRANT SELECT ON SCHEMA::dbo TO zenlytic_user;
 ```
 {% endcode %}
 
-Replace `your_database` with your database name and `dbo` with each schema Zenlytic should read, repeating the `GRANT SELECT` line for every schema.
+Replace `zenlytic_user` with your user's name and `dbo` with each schema Zenlytic should read.
 
 ## Step 3: Add the Connection in Zenlytic
 
@@ -45,7 +45,7 @@ Replace `your_database` with your database name and `dbo` with each schema Zenly
 3. Set **Warehouse Type** to **SQL Server**
 4. Enter the connection details:
    * **Host**: Your SQL Server hostname
-   * **Username**: `zenlytic_user`
+   * **Username**: The login name you created in Step 2
    * **Password**: The password you set in Step 2
    * **Database**: Your database name
    * **Port** (optional): Leave blank to use 1433, or enter your custom port

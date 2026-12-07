@@ -34,7 +34,7 @@ In this example, the port is `8443`
 
 ## Username
 
-This is the username of the Trino user Zenlytic connects as. We recommend creating a dedicated user for Zenlytic instead of using a person's login, and granting it read access only to the catalogs and schemas you want to query in Zenlytic, using the access control your Trino deployment uses.
+This is the username of the Trino user Zenlytic connects as. We recommend creating a dedicated user for Zenlytic instead of using a person's login, and granting it read access only to the catalogs and schemas you want to query in Zenlytic. To set up the user, password authentication, `https` and access control on your Trino server, follow Trino's [security overview](https://trino.io/docs/current/security/overview.html).
 
 In this example, the username is `zenlytic_user`
 

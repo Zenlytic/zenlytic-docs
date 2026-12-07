@@ -36,9 +36,9 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO zenlytic_use
 ```
 {% endcode %}
 
-Replace `your_database` with your database name and `public` with each schema Zenlytic should read, repeating the schema lines for every schema.
+Replace `your_database` with your database name and `public` with each schema Zenlytic should read, repeating the schema lines for every schema. For other options, see PostgreSQL's [CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html) reference.
 
-`ALTER DEFAULT PRIVILEGES` gives Zenlytic access to tables created later in that schema, but only tables created by the user who runs it. If other roles create tables there, add `FOR ROLE <table_owner>` to the statement.
+So that Zenlytic can read tables created later, give it `SELECT` on future tables in those schemas, including tables other roles create. See PostgreSQL's [ALTER DEFAULT PRIVILEGES](https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html) reference.
 
 ## Step 3: Add the Connection in Zenlytic
 
@@ -72,7 +72,7 @@ Make sure your PostgreSQL server allows connections from Zenlytic's IP addresses
 
 If your database is in a private network, Zenlytic can reach it through an SSH host (a bastion or jump host) that can reach the database. Zenlytic opens an SSH connection to that host and connects to the database from there.
 
-1. On the SSH host, create a user for Zenlytic and add the public key of a key pair you generate. Zenlytic accepts RSA and Ed25519 private keys.
+1. On the SSH host, create a user for Zenlytic and authorize a key pair for it. Follow your SSH host's or cloud provider's documentation, or OpenSSH's [ssh-keygen](https://man.openbsd.org/ssh-keygen) manual. Zenlytic accepts RSA and Ed25519 private keys.
 2. Allow inbound SSH to the SSH host from Zenlytic's IP addresses only (see [IP Allowlisting](#step-4-ip-allowlisting)), and allow the database to accept connections from the SSH host.
 3. In the connection's **Advanced Settings**, fill in:
    * **SSH Tunnel Host**: The SSH host's address

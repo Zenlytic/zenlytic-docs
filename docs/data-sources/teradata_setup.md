@@ -11,19 +11,7 @@ To connect Zenlytic to Teradata, gather the connection details from your databas
 
 Zenlytic signs in to Teradata with a database username and password. We recommend creating a dedicated user for Zenlytic instead of using a person's login, and granting it read access only to the data you want to query in Zenlytic. That way you can manage, audit or revoke Zenlytic's access without affecting anyone else.
 
-For example, as a user who can create users and grant access:
-
-{% code overflow="wrap" %}
-```sql
-CREATE USER zenlytic_user FROM <parent_database> AS
-  PERM = 0,
-  PASSWORD = "<secure_password>";
-
-GRANT SELECT ON <your_database> TO zenlytic_user;
-```
-{% endcode %}
-
-Repeat the `GRANT SELECT` statement for each database you want to query in Zenlytic.
+Follow Teradata's guide to [creating user accounts](https://docs.teradata.com/r/Enterprise_IntelliFlex_VMware/Database-Administration/Working-with-Users-Roles-and-Profiles-Operational-DBAs/Creating-User-Accounts) to create the user, then grant it `SELECT` on each database you want to query in Zenlytic.
 
 ## Gather connection information
 

@@ -28,14 +28,14 @@ With a superuser (or a user that can create users), run:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE USER your_username WITH PASSWORD 'Your_secure_password1';
-GRANT USAGE ON SCHEMA public TO your_username;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO your_username;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO your_username;
+CREATE USER <service_username> WITH PASSWORD 'Your_secure_password1';
+GRANT USAGE ON SCHEMA public TO <service_username>;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO <service_username>;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO <service_username>;
 ```
 {% endcode %}
 
-Replace `your_username` with a name you choose for this user and `public` with each schema Zenlytic should read, and repeat the `GRANT` lines for every schema. For password requirements and other options, see Amazon Redshift's [CREATE USER](https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_USER.html) reference.
+Replace `<service_username>` with a name you choose for this user and `public` with each schema Zenlytic should read, and repeat the `GRANT` lines for every schema. For password requirements and other options, see Amazon Redshift's [CREATE USER](https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_USER.html) reference.
 
 So that Zenlytic can read tables created later, give it `SELECT` on future tables in those schemas, including tables other users create. See Amazon Redshift's [ALTER DEFAULT PRIVILEGES](https://docs.aws.amazon.com/redshift/latest/dg/r_ALTER_DEFAULT_PRIVILEGES.html) reference.
 

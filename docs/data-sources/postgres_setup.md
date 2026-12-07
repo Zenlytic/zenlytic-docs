@@ -28,15 +28,15 @@ With a user that can create roles, run:
 
 {% code overflow="wrap" %}
 ```sql
-CREATE USER your_username WITH PASSWORD 'your_secure_password';
-GRANT CONNECT ON DATABASE your_database TO your_username;
-GRANT USAGE ON SCHEMA public TO your_username;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO your_username;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO your_username;
+CREATE USER <service_username> WITH PASSWORD 'your_secure_password';
+GRANT CONNECT ON DATABASE your_database TO <service_username>;
+GRANT USAGE ON SCHEMA public TO <service_username>;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO <service_username>;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO <service_username>;
 ```
 {% endcode %}
 
-Replace `your_username` with a name you choose for this user, `your_database` with your database name, and `public` with each schema Zenlytic should read, repeating the schema lines for every schema. For other options, see PostgreSQL's [CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html) reference.
+Replace `<service_username>` with a name you choose for this user, `your_database` with your database name, and `public` with each schema Zenlytic should read, repeating the schema lines for every schema. For other options, see PostgreSQL's [CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html) reference.
 
 So that Zenlytic can read tables created later, give it `SELECT` on future tables in those schemas, including tables other roles create. See PostgreSQL's [ALTER DEFAULT PRIVILEGES](https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html) reference.
 

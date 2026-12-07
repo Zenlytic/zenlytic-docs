@@ -34,9 +34,9 @@ FLUSH PRIVILEGES;
 ```
 {% endcode %}
 
-Replace `your_database` with each database Zenlytic should read.
+Replace `your_database` with each database Zenlytic should read. For other options, see MySQL's [CREATE USER](https://dev.mysql.com/doc/refman/8.4/en/create-user.html) reference.
 
-MySQL can also restrict where a user signs in from. To accept this user only from Zenlytic, create it once for each of Zenlytic's IP addresses (see [IP Allowlisting](#step-4-ip-allowlisting)) instead of `'%'`, for example `'zenlytic_user'@'<zenlytic_ip_address>'`, and run the `GRANT` for each one. If you connect through an SSH tunnel, use the SSH host's address instead.
+MySQL can also restrict where a user signs in from. To accept this user only from Zenlytic, set its host part to Zenlytic's IP addresses (see [IP Allowlisting](#step-4-ip-allowlisting)) instead of `'%'`, as described in MySQL's [account names](https://dev.mysql.com/doc/refman/8.4/en/account-names.html) reference. If you connect through an SSH tunnel, use the SSH host's address instead.
 
 ## Step 3: Add the Connection in Zenlytic
 
@@ -69,7 +69,7 @@ Make sure your MySQL server allows connections from Zenlytic's IP addresses:
 
 If your database is in a private network, Zenlytic can reach it through an SSH host (a bastion or jump host) that can reach the database. Zenlytic opens an SSH connection to that host and connects to the database from there.
 
-1. On the SSH host, create a user for Zenlytic and add the public key of a key pair you generate. Zenlytic accepts RSA and Ed25519 private keys.
+1. On the SSH host, create a user for Zenlytic and authorize a key pair for it. Follow your SSH host's or cloud provider's documentation, or OpenSSH's [ssh-keygen](https://man.openbsd.org/ssh-keygen) manual. Zenlytic accepts RSA and Ed25519 private keys.
 2. Allow inbound SSH to the SSH host from Zenlytic's IP addresses only (see [IP Allowlisting](#step-4-ip-allowlisting)), and allow the database to accept connections from the SSH host.
 3. In the connection's **Advanced Settings**, fill in:
    * **SSH Tunnel Host**: The SSH host's address

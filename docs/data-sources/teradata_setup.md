@@ -25,7 +25,7 @@ To connect Zenlytic to Teradata, gather the connection details from your databas
 
 ## IP Allowlisting
 
-We strongly recommend restricting access to your Teradata so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
+We strongly recommend that you allow Zenlytic to connect to your Teradata only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.
 
 ## Troubleshooting
 

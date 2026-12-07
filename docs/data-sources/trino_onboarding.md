@@ -52,4 +52,4 @@ In this example, we'll use the default `http` scheme.
 
 ### IP Allowlisting
 
-We strongly recommend restricting access to your Trino so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
+We strongly recommend that you allow Zenlytic to connect to your Trino only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.

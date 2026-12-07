@@ -54,7 +54,7 @@ To find your HTTP path:
 
 ## IP Allowlisting
 
-We strongly recommend restricting access to your Databricks so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
+We strongly recommend that you allow Zenlytic to connect to your Databricks only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.
 
 In Databricks, a workspace admin adds these addresses to the workspace's IP access lists.
 

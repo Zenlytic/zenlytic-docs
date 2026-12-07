@@ -46,7 +46,7 @@ GRANT SELECT ON SCHEMA::dbo TO zenlytic_user;
 
 ## Step 4: IP Allowlisting
 
-We strongly recommend restricting access to your SQL Server so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
+We strongly recommend that you allow Zenlytic to connect to your SQL Server only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.
 
 Do this wherever your server controls inbound traffic, for example Windows Firewall, your cloud firewall, or your security group (port 1433, or your custom port). Avoid rules that allow `0.0.0.0/0`, which accept connections from anywhere.
 

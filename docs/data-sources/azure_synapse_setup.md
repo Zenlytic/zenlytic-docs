@@ -44,7 +44,7 @@ GRANT SELECT ON SCHEMA::dbo TO zenlytic_user;
 
 ## Step 4: IP Allowlisting
 
-We strongly recommend restricting access to your Azure Synapse so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
+We strongly recommend that you allow Zenlytic to connect to your Azure Synapse only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.
 
 In Azure Synapse, add a firewall rule for each address in your workspace's **Networking** settings, with the same address as the start and end IP. Avoid rules that allow all IP addresses.
 

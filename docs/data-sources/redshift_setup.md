@@ -44,7 +44,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO zenlytic_user;
 
 ## Step 4: IP Allowlisting
 
-We strongly recommend restricting access to your Redshift so it only accepts connections from the Zenlytic platform. Allow only Zenlytic's IP addresses, which are listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page.
+We strongly recommend that you allow Zenlytic to connect to your Redshift only from Zenlytic's IP addresses, listed on the [IP Allowlisting](../authentication-and-security/ip_allowlisting.md) page. This applies to the Zenlytic connection only. Your other users and tools keep the access you give them.
 
 In Redshift, the allowlist is the cluster's VPC security group. Add one inbound rule for each address:
 

@@ -34,11 +34,7 @@ In this example, you'd enter `blah12345.us-east-1` for your account.
 
 ## Username
 
-This is the username of your user in Snowflake. This can be found in the upper right hand of the page when you're logged in.
-
-![Snowflake Setup 2](../.gitbook/assets/snowflake-setup-2.png)
-
-In this example, the username is `pblankley`
+This is the name of the Snowflake user Zenlytic connects as, for example `<service_username>`. We recommend a dedicated user for Zenlytic; see [I need to create a user for Zenlytic](#i-need-to-create-a-user-for-zenlytic).
 
 ## Password
 
@@ -117,11 +113,11 @@ With a role that can create network policies (such as `SECURITYADMIN`), create t
 CREATE NETWORK POLICY zenlytic_policy
   ALLOWED_IP_LIST = ('<zenlytic_ip_1>', '<zenlytic_ip_2>');
 
-ALTER USER zenlytic_user SET NETWORK_POLICY = zenlytic_policy;
+ALTER USER <service_username> SET NETWORK_POLICY = zenlytic_policy;
 ```
 {% endcode %}
 
-Replace `zenlytic_user` with the Snowflake user Zenlytic connects as, and `<zenlytic_ip_1>` and `<zenlytic_ip_2>` with the addresses for your Zenlytic deployment (US or EU) from [IP Allowlisting](../authentication-and-security/ip_allowlisting.md).
+Replace `<service_username>` with the Snowflake user Zenlytic connects as, and `<zenlytic_ip_1>` and `<zenlytic_ip_2>` with the addresses for your Zenlytic deployment (US or EU) from [IP Allowlisting](../authentication-and-security/ip_allowlisting.md).
 
 If your account already has an account-level network policy, add Zenlytic's addresses to its allowed list too. If you use the **SSO** credential type, Zenlytic queries Snowflake as each person's own Snowflake user, so add Zenlytic's addresses to the network policy that applies to those users.
 

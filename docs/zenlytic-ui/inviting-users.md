@@ -19,6 +19,8 @@ Every person who uses Zenlytic belongs to one or more workspaces. You add them f
 
 They receive an email with a link to join the workspace. Until they accept, the invitation sits under the **Invites** tab.
 
+Unless your organization signs in through SSO, an invitation is required for a new user to sign up. They must sign up with the email address you invited (capitalization doesn't matter).
+
 You don't have to get the role right at invite time. It can be changed later from **Team → Users**.
 
 {% hint style="info" %}

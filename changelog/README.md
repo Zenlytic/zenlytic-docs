@@ -27,6 +27,38 @@ tags:
 # Product updates
 
 {% updates format="full" %}
+{% update date="2026-12-06" tags="new-features,improvements,fixes" %}
+## Snowflake sign-in with Okta and shared Artifacts that run as their owner
+
+Snowflake connections can use each person's Okta sign-in and shared live Artifacts can run with their creator's access, alongside fixes for Snowflake queries, stalled chats, and Artifacts.
+
+### New features
+
+* **Snowflake sign-in with Okta** — Snowflake connections set to SSO can now use Okta as well as Microsoft Entra, so each person's queries run as their own Snowflake user and role. People link their Okta sign-in once and are asked to link again if the connection's sign-in settings or role change.
+* **Shared Artifacts that run as their owner** — When an Organization Admin allows it in Organization Settings, an Artifact's creator can turn on **Run as me** in the Share tab so viewers see the creator's data, with a banner saying so. It's off by default and only applies to Artifacts with Live Queries. See [Running a shared artifact as its owner](https://docs.zenlytic.com/zenlytic-ui/artifacts#running-a-shared-artifact-as-its-owner).
+
+### Improvements
+
+* **Artifact queries use the workspace's query timeout** — Live Queries in newly built Artifacts now wait as long as the workspace's query timeout allows, instead of stopping after two minutes. Artifacts built before this change keep the two-minute limit until they're rebuilt.
+* **Email/password sign-in as an organization setting** — Organization Admins choose whether the login page offers email/password sign-in in the organization's SSO settings. Disabling or deleting an SSO provider no longer changes it, and Require SSO still hides it.
+* **MCP tools in chat and Proactive Agents** — Description changes, new optional inputs, and changes to tools you haven't selected no longer require an admin to refresh an MCP connection. A refresh is only needed when a selected tool is removed or its required inputs change.
+
+### Bug fixes
+
+* **Snowflake queries for emails with an apostrophe** — Queries no longer fail for people whose email address contains an apostrophe.
+* **Stalled chats** — A command in Zoë's analysis environment that stopped responding no longer holds up the chat until it times out without an answer.
+* **Empty answers** — When Zoë finishes a response without any answer text, it now retries once, then shows an error you can retry instead of an empty reply.
+* **Wide query results on Sonnet 5.5** — Chats on Sonnet 5.5 no longer fail when a query result has very long values.
+* **Artifact tiles showing zeros** — Zoë now builds Artifacts that compare numeric query results correctly, so tiles no longer show zeros for data that exists.
+* **Refreshing a failed Artifact source** — Refreshing a source whose last run failed keeps the last good result until the new run succeeds.
+* **Artifact refreshes stuck in Processing** — Refreshes that never started now show as Failed in Run history instead of Processing indefinitely.
+* **Searching for an Artifact folder** — Opening a folder you found by searching now shows all of its contents instead of only items that match the search.
+* **Save buttons in Artifacts** — Zoë no longer adds Save buttons to Artifacts that only keep edits in your browser and report success.
+* **Default model in the model picker** — When a workspace's saved default model is no longer offered or is disabled, the picker now starts on an available model instead of starting empty.
+* **First SAML sign-in for existing accounts** — When several accounts share an email, a first SAML sign-in now links the account the person uses most recently, and adds it to the organization's workspaces and pending invites.
+* **Missing Git branch** — A workspace whose production branch no longer exists in its repository now shows a clear error naming the branch, and you can switch to another branch.
+* **Adding a view from the Context Manager beside chat** — Fixed a crash when adding a view from the Context Manager opened beside a chat.
+{% endupdate %}
 {% update date="2026-11-22" tags="improvements,fixes" %}
 ## Expired sign-ins and interrupted chats now recover
 

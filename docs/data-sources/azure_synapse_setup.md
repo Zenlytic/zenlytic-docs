@@ -90,6 +90,7 @@ In Azure Synapse, add a firewall rule for each address in your workspace's **Net
 These apply to Azure Synapse connections, including Microsoft Fabric:
 
 * **Query timeout:** Zenlytic cancels a query that runs longer than 240 seconds (4 minutes) by default.
+* **Timeout message:** When a query is stopped for running too long, Zenlytic shows: "This query took too long to run and was stopped. Try narrowing it with a shorter date range, fewer columns or more filters."
 * **Identifying Zenlytic activity:** Zenlytic's sessions show the application name `Zenlytic workspace=<workspace ID>`. Queries that start with `SELECT` or `WITH` also include a comment with the Zenlytic workspace ID and, when available, the dashboard and user IDs. Use these to attribute Zenlytic activity in your query history, for example in Fabric's query insights.
 
 ## Troubleshooting

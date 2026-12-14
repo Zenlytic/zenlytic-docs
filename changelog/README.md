@@ -27,6 +27,21 @@ tags:
 # Product updates
 
 {% updates format="full" %}
+{% update date="2026-12-13" tags="improvements,fixes" %}
+## Viewers can change filters in Artifacts that run as their owner
+
+Viewers can now change filter values in shared Artifacts that run as their owner, admins see what changed before refreshing an MCP connection's tools, and query timeouts say what to try next.
+
+### Improvements
+
+* **Changing filters in Artifacts that run as their owner** — Viewers of a shared Artifact whose creator turned on **Run as me** can now change its filter, date range, and threshold values. Any other change to the Artifact's queries is still refused. See [Running a shared artifact as its owner](https://docs.zenlytic.com/zenlytic-ui/artifacts#running-a-shared-artifact-as-its-owner).
+* **Reviewing MCP tool changes before a refresh** — When an admin clicks **Refresh Tools** on an MCP connection, each tool is marked New, Changed, or Removed before anything is saved. New tools start turned off until the admin selects them.
+* **Clearer query timeout message** — When a query runs too long and is stopped, the message now says so and suggests a shorter date range, fewer columns, or more filters, instead of asking you to check your database.
+
+### Bug fixes
+
+* **Removed members stay removed after a first SAML sign-in** — When someone with an existing account signs in through SAML for the first time, they now accept their pending invitations but aren't added to the organization's other workspaces, so a person an admin removed from a workspace isn't added back.
+{% endupdate %}
 {% update date="2026-12-06" tags="new-features,improvements,fixes" %}
 ## Snowflake sign-in with Okta and shared Artifacts that run as their owner
 

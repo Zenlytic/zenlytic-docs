@@ -28,7 +28,7 @@ Open **Settings > Organization > Directory**. Only organization admins see it.
 ## Set up the directory
 
 1. **Create your attributes.** Go to **Directory > Attributes** and click **Create Attribute**. An attribute must exist here before your identity provider can fill it.
-2. **Connect your identity provider.** Zenlytic sets up the sign-in connection with you. Then open **Settings > Organization > SSO** and map your directory's groups to Zenlytic groups, and your directory's attributes to Zenlytic attributes. If an attribute doesn't exist yet, click **Create Organization Attribute** from the mapping screen.
+2. **Connect your identity provider.** Zenlytic sets up the sign-in connection with you. Then open **Settings > Organization > SSO** and map your directory's groups to Zenlytic groups, and your directory's attributes to Zenlytic attributes. If an attribute doesn't exist yet, type its name in the attribute mapping and pick **Create organization attribute**.
 3. **Give each group its workspaces.** Open a group, go to its **Workspaces** tab, click **Add Workspace**, and choose a role for that workspace.
 4. **Optionally, add more to each group:**
    * **Attribute values**: click **Set Value**. Every member gets these values in the workspaces the group gives access to.
@@ -73,7 +73,9 @@ When you map an existing group, its members are managed by your identity provide
 
 ## Who wins when values conflict
 
-A person can get a value, such as an attribute like `region`, or their Role, Department or Goal, from several places. The most specific source wins:
+**Organization attributes** (the ones on **Directory > Attributes**) come from two places only: your identity provider's value wins, and otherwise the person's organization groups that give access to that workspace set it, with the group higher in the list winning. Workspace groups, the All Users group and the person can't set an organization attribute.
+
+**Role, Department, Goal and workspace attributes** can come from more places. The most specific source wins:
 
 | Priority | Source |
 | --- | --- |
@@ -86,7 +88,6 @@ A person can get a value, such as an attribute like `region`, or their Role, Dep
 * **Within a level, the group higher in the list wins.** Drag rows to reorder groups. Until you reorder them, groups are ranked by name.
 * **You can swap levels 2 and 3.** The **Workspace groups can override organization groups** switch in **Settings > Organization > Workspace Admins** is on by default. Turn it off to make organization groups win over workspace groups.
 * **A blank value from your identity provider counts as no value**, so the next source applies.
-* **Organization attributes can't be set on a person directly.** Only groups and your identity provider fill them, and people can't change their own organization attribute values.
 
 **Example.** A person is in the organization group *Sales - West*, which sets Department to `Sales`, and in the workspace group *EMEA Analysts* in the Analytics workspace, which sets Department to `Analytics`. Department is filled from the organization attribute `department` (**Use for personalization**).
 
@@ -131,7 +132,6 @@ Once an organization attribute applies in a workspace, nobody can create a works
 | --- | --- |
 | Identity provider changes apply at the next sign-in, not live | Use **Remove From Organization** for urgent removals. |
 | Zenlytic sets up the identity provider connection | Contact your Zenlytic team. After setup, your admins manage group and attribute mappings themselves. |
-| Personalization changes show after a page reload | Ask the person to refresh the page. |
 
 ## Troubleshooting
 
@@ -145,7 +145,7 @@ Your identity provider most likely sent an empty group list. Check which groups 
 Check that the **Groups Field** in **Settings > Organization > SSO** matches the field name your identity provider sends groups in. If it doesn't, Zenlytic sees no group information and changes nothing. Then check that group names match exactly, including capital letters. For SAML connections, the SSO page shows what a person's last sign-in sent.
 
 **Why does a person have a different value in one workspace?**\
-That workspace usually has its own attribute with the same name (shadowed), or a workspace group sets a different value. Check [Who wins when values conflict](#who-wins-when-values-conflict).
+For an organization attribute, that workspace usually has its own attribute with the same name (shadowed), so the organization value doesn't apply there. For Role, Department, Goal or a workspace attribute, a workspace group may set a different value. Check [Who wins when values conflict](#who-wins-when-values-conflict).
 
 **Role, Department or Goal is grayed out for a person.**\
 A group or a mapped attribute fills it. The note under the field says where the value comes from.

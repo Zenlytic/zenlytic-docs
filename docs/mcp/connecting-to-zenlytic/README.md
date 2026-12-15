@@ -53,7 +53,7 @@ If your client supports MCP connectors with OAuth (this includes Claude.ai, Clau
 
 1. In your MCP client, add a new connector/server pointing at Zenlytic's MCP URL
 2. Your client will open a browser window and redirect you to Zenlytic's login page.
-3. Log in (if you aren't already), then pick the workspace you want to connect.
+3. Log in (if you aren't already), then pick the workspace you want to connect. If your organization requires SSO, log in with your organization's SSO button; other sign-in methods are refused with a "Sign in with SSO" message.
 4. Approve the connection. Your client is now authorized — you won't need to log in again unless you revoke access.
 
 ## Option 2: Connect with a Personal Access Token (for static-config clients or when OAuth isn't available)

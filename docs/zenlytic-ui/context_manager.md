@@ -8,6 +8,10 @@ description: >-
 
 Use Context Manager to manage semantic model files, review changes, and deploy updates to production.
 
+{% hint style="info" %}
+If your workspace is in the branches beta, each chat works on its own branch and the Context Manager opens beside the chat. See [Branches and the Context Manager (beta)](branches-and-context-manager.md).
+{% endhint %}
+
 ## Open Context Manager
 
 Open Context Manager from the workspace navigation or from chat.

@@ -357,7 +357,8 @@ paths:
         Archive a workspace in your organization.
 
         Any user whose current workspace is the one being archived is silently reassigned to
-        another workspace they belong to (or none, if they have no other workspace).
+        another workspace they belong to (or none, if they have no other workspace). The
+        organization's Zenlytic Usage workspace can't be archived (409).
 
         {% hint style="danger" %}
         There is no confirmation step. Double-check `workspace_id` before calling — this is a soft delete, but the workspace's users are reassigned to another workspace in the organization immediately.
@@ -7728,6 +7729,12 @@ components:
           - type: 'null'
           title: Archived At
           description: When this workspace was archived; null while active.
+        is_customer_usage:
+          type: boolean
+          title: Is Customer Usage
+          description: 'True for the organization''s Zenlytic Usage workspace, which Zenlytic manages:
+            it can''t be renamed, archived or have its members changed.'
+          default: false
       type: object
       required:
       - id

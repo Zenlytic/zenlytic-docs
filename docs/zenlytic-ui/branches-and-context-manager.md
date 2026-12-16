@@ -37,8 +37,10 @@ If a chat's branch is deleted, the chat moves back to production on its next mes
 
 Ask Zoë to add or change measures, descriptions, instructions, or skills. Zoë saves every change to a development branch:
 
-* If the chat is on a development branch, Zoë saves to that branch.
-* If the chat is on production, Zoë first moves it to a development branch, creating one if needed. It never changes production directly.
+* If the chat is on a development branch, including one you created, Zoë makes its changes there. It stays on that branch unless you ask it to switch.
+* If the chat is on production, Zoë first moves it to a development branch, either an existing one or a new one. It never changes production directly.
+
+To keep changes on your own branch, pick it under the chat box before your first message, or ask Zoë to switch to it. A chat on production may not end up on your branch unless you name it. Commit any edits you made by hand first, so Zoë works from them.
 
 Zoë validates each change before saving it. A change that fails validation isn't saved.
 
@@ -107,6 +109,9 @@ The change is on a development branch. Someone with deploy permission needs to r
 
 **Why can't I see the Context Manager?**\
 Your role can't edit the data model. Develop without Deploy, Develop, Admin and Organization Admin can.
+
+**Will Zoë use a branch I created?**\
+Yes, if the chat is on that branch. From production it may use a different one, so name your branch when you ask.
 
 **How do I move a chat to another branch?**\
 Ask Zoë to switch, or start a new chat and pick the branch before your first message.

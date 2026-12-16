@@ -9,7 +9,7 @@ description: >-
 Use Context Manager to manage semantic model files, review changes, and deploy updates to production.
 
 {% hint style="info" %}
-If your workspace is in the branches beta, each chat works on its own branch and the Context Manager opens beside the chat. See [Branches and the Context Manager (beta)](branches-and-context-manager.md).
+Each chat works on its own branch, and the Context Manager opens beside the chat. For branches, deploys and permissions, see [Branches and the Context Manager](branches-and-context-manager.md).
 {% endhint %}
 
 ## Open Context Manager
@@ -38,16 +38,16 @@ To rename a folder on a writable branch, open the three-dot menu beside its path
 
 ## Add to the data model
 
-Use the **Add** button to create or upload assets:
+Use **Add to this context** to create or upload assets:
 
-* **Add view**
-* **Add model**
-* **Add skill**
-* **Create file**
+* **Create view**
+* **Create model**
+* **Create skill**
+* **Create new file**
 * **Create folder**
-* **Upload file**
+* **Upload files**
 
-When you add a view, choose one of these options:
+When you create a view, choose one of these options:
 
 * Upload a CSV file
 * Add from a database connection
@@ -70,11 +70,11 @@ Review YAML key documentation by hovering over keys in the text editor.
 
 ## Work with branches safely
 
-Use the branch selector to work in non-production branches.
+Make changes on a development branch. In a chat, pick the branch under the chat box before your first message. On the full Context Manager page, use the branch selector to move between branches. See [Branches and the Context Manager](branches-and-context-manager.md).
 
 Disable the workspace setting that allows direct edits on the production branch to enforce a branch-based workflow.
 
-![Branch selector](../.gitbook/assets/context-manager-branch-selector.png) ![Disable production edits setting](../.gitbook/assets/context-manager-disable-production-edits.png)
+![Disable production edits setting](../.gitbook/assets/context-manager-disable-production-edits.png)
 
 ## Deploy to production
 

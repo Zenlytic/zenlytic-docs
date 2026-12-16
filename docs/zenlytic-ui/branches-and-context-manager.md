@@ -1,22 +1,20 @@
 ---
 description: >-
-  Work on a branch of your data model in chat, let Zoë make changes safely, and
-  review and deploy them from the Context Manager.
+  Each chat works on a branch of your data model. Zoë proposes changes there,
+  and your team reviews and deploys them from the Context Manager.
 ---
 
-# Branches and the Context Manager (beta)
-
-{% hint style="info" %}
-This feature is in beta. Contact your Zenlytic team to turn it on.
-{% endhint %}
+# Branches and the Context Manager
 
 Every chat works on a branch of your workspace's data model. Use branches to let Zoë change measures, descriptions, instructions, and skills without touching what everyone else sees, then review the changes and deploy them to production when they're ready.
 
 Only people who can edit the data model see branches and the Context Manager. Everyone else's chats run on production.
 
+For Zoë to make changes, **Context Editing** must be on in your workspace's chat settings. It is on by default.
+
 ## How branches work
 
-* **Production** is the live branch. Dashboards, Explore, and everyone's chats use it by default.
+* **Production** is the live branch. Dashboards and Explore always use it, and new chats start on it.
 * **Development branches** hold changes that aren't live yet. A chat on a development branch answers questions with that branch's data model, so you can test a change before anyone else sees it.
 
 The branch a chat is on appears in the bar under the chat box, labeled **production branch** or **development branch**.
@@ -37,12 +35,12 @@ If a chat's branch is deleted, the chat moves back to production on its next mes
 
 ## Let Zoë change the data model
 
-Ask Zoë to add or change measures, descriptions, instructions, or skills. She makes the change on a development branch:
+Ask Zoë to add or change measures, descriptions, instructions, or skills. Zoë saves every change to a development branch:
 
-* On a development branch, she saves her changes to that branch.
-* On production, she first moves the chat to a development branch, creating one if needed. Zoë never changes production directly.
+* If the chat is on a development branch, Zoë saves to that branch.
+* If the chat is on production, Zoë first moves it to a development branch, creating one if needed. It never changes production directly.
 
-Zoë validates her changes before she saves them. A change that fails validation isn't saved.
+Zoë validates each change before saving it. A change that fails validation isn't saved.
 
 ## What uses the branch
 
@@ -50,9 +48,9 @@ Queries in a chat use the chat's branch as it was last saved. Everything else us
 
 * Dashboards
 * Explore
-* Saved agents and workflows
+* Saved Proactive Agents
 
-On a development branch, a warning icon in the bar under the chat box shows that saves run on production. When you save an artifact, agent, or workflow from that chat, Zenlytic warns that it may depend on changes that exist only on the branch. It still saves, but it runs on production. Deploy the branch first if what you save needs its changes. Saving a static artifact doesn't warn, because its numbers are a snapshot.
+On a development branch, a warning icon in the bar under the chat box shows that saves run on production. When you save an artifact or Proactive Agent from that chat, Zenlytic warns that it may depend on changes that exist only on the branch. It still saves, but it runs on production. Deploy the branch first if what you save needs its changes. Saving a static artifact doesn't warn, because its numbers are a snapshot.
 
 ## Open the Context Manager
 
@@ -99,5 +97,19 @@ For the full list of permissions, see [User Roles](user_roles.md).
 ## Limits
 
 * **No approval step.** Anyone who can deploy can deploy any branch. Use the Develop without Deploy role to keep deploys with a smaller group.
-* **Hand edits aren't validated when you save them.** Changes you make yourself in the Context Manager are validated when you deploy, not when you commit. Zoë's changes are validated before she saves them.
+* **Hand edits aren't validated when you save them.** Changes you make yourself in the Context Manager are validated when you deploy, not when you commit. Zoë validates its own changes before saving them.
 * **A deploy includes newer production changes.** Because newer production changes are merged in at deploy time, what you deploy can differ from what you compared. Select **Compare Changes** again right before deploying if production changed recently.
+
+## FAQ
+
+**Zoë made a change. Why don't I see it on my dashboard?**\
+The change is on a development branch. Someone with deploy permission needs to review it and select **Deploy Changes**.
+
+**Why can't I see the Context Manager?**\
+Your role can't edit the data model. Develop without Deploy, Develop, Admin and Organization Admin can.
+
+**How do I move a chat to another branch?**\
+Ask Zoë to switch, or start a new chat and pick the branch before your first message.
+
+**Can I preview a dashboard or Explore on a development branch?**\
+No. Both always use production. Test the change in a chat on that branch, then deploy.

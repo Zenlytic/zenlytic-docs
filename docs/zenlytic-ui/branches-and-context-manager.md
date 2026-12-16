@@ -48,7 +48,7 @@ Queries in a chat use the chat's branch as it was last saved. Everything else us
 
 * Dashboards
 * Explore
-* Saved Proactive Agents
+* Proactive Agents
 
 On a development branch, a warning icon in the bar under the chat box shows that saves run on production. When you save an artifact or Proactive Agent from that chat, Zenlytic warns that it may depend on changes that exist only on the branch. It still saves, but it runs on production. Deploy the branch first if what you save needs its changes. Saving a static artifact doesn't warn, because its numbers are a snapshot.
 

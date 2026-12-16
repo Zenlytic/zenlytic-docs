@@ -114,7 +114,7 @@ Once an organization attribute applies in a workspace, nobody can create a works
 
 | Setting | Where | What it does |
 | --- | --- | --- |
-| **Allow manual groups** | Directory > Groups | Turn off so groups come only from your identity provider. |
+| **Allow manual groups** | Directory > Groups | Turn off to stop new groups being created by hand. Existing ones stay. |
 | **Manage users** | Settings > Organization > Workspace Admins | Turn off so workspace admins can't invite people, remove people or change roles. Organization admins manage people instead. |
 | **Manage organization groups** | Settings > Organization > Workspace Admins | Turn off so workspace admins can't link organization groups or change their values. |
 | **Workspace groups can override organization groups** | Settings > Organization > Workspace Admins | Decides whether workspace groups or organization groups win. See [Who wins when values conflict](#who-wins-when-values-conflict). |

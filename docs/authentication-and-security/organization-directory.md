@@ -8,10 +8,6 @@ description: >-
 
 The Organization Directory lets organization admins manage people, user attributes and groups once for every workspace in the organization, instead of repeating the same setup in each workspace. Connect it to your identity provider (IdP), such as Okta, Microsoft Entra or any SAML provider (including Google Workspace over SAML), and group membership, workspace access and attribute values follow your directory each time someone signs in.
 
-{% hint style="info" %}
-This feature is in beta. Contact your Zenlytic team to turn it on.
-{% endhint %}
-
 ## What you can manage
 
 Open **Settings > Organization > Directory**. Only organization admins see it.
@@ -28,7 +24,7 @@ Open **Settings > Organization > Directory**. Only organization admins see it.
 ## Set up the directory
 
 1. **Create your attributes.** Go to **Directory > Attributes** and click **Create Attribute**. An attribute must exist here before your identity provider can fill it.
-2. **Connect your identity provider.** Zenlytic sets up the sign-in connection with you. Then open **Settings > Organization > SSO** and map your directory's groups to Zenlytic groups, and your directory's attributes to Zenlytic attributes. If an attribute doesn't exist yet, type its name in the attribute mapping and pick **Create organization attribute**.
+2. **Connect your identity provider.** Zenlytic sets up the sign-in connection with you. Then open **Settings > Organization > SSO**, select **Show Mappings** on your provider, and set the **Groups Field**, **Group Mappings** and **Attribute Mappings**. If an attribute doesn't exist yet, type its name in the attribute mapping and pick **Create organization attribute**. For SAML connections, **Load From Last Sign-In** shows the group names and attributes your identity provider sent for someone.
 3. **Give each group its workspaces.** Open a group, go to its **Workspaces** tab, click **Add Workspace**, and choose a role for that workspace.
 4. **Optionally, add more to each group:**
    * **Attribute values**: click **Set Value**. Every member gets these values in the workspaces the group gives access to.
@@ -54,7 +50,7 @@ Keep these rules in mind:
 * **Identity provider changes apply at the next sign-in.** Your identity provider doesn't push changes to Zenlytic (Zenlytic doesn't use SCIM, the System for Cross-domain Identity Management standard). Someone you remove from a group in your identity provider keeps that access until they sign in again.
 * **To remove someone right away**, open them in **Directory > Users** and click **Remove From Organization**. Remove them from your identity provider too: if they're still in a mapped group, their next SSO sign-in adds them back with that group's access.
 * **Sign-in with Google (not over SAML) doesn't sync groups or attributes.** Use an Okta, Microsoft Entra or SAML connection.
-* **Changes you make in Zenlytic apply immediately.** No sign-in is needed.
+* **Changes you make in Zenlytic apply immediately**, including group values, personalization and priority order. No sign-in is needed.
 * **A sync problem never blocks sign-in.** If the sync fails, the person still signs in and nothing changes.
 * **Group names must match exactly, including capital letters.** `Sales West` in your identity provider doesn't match a mapping for `sales west`.
 * **Mapped groups are managed by your identity provider.** They show an **Identity provider** tag, and you can't add or remove their members by hand. You still choose their workspaces, roles and values.
@@ -133,7 +129,14 @@ Once an organization attribute applies in a workspace, nobody can create a works
 | Identity provider changes apply at the next sign-in, not live | Use **Remove From Organization** for urgent removals. |
 | Zenlytic sets up the identity provider connection | Contact your Zenlytic team. After setup, your admins manage group and attribute mappings themselves. |
 
-## Troubleshooting
+## Related
+
+* [Okta Zenlytic](okta_zenlytic.md)
+* [Microsoft Entra Zenlytic](microsoft_entra_zenlytic.md)
+* [SSO Custom Claims Reference](sso-custom-claims-reference.md)
+* [Enforce SSO-Only Login](enforce-sso-only.md)
+
+## FAQ
 
 **I removed someone in my identity provider. Why do they still have access?**\
 Identity provider changes apply at the person's next sign-in. To remove access now, use **Remove From Organization** on **Directory > Users**.
@@ -149,10 +152,3 @@ For an organization attribute, that workspace usually has its own attribute with
 
 **Role, Department or Goal is grayed out for a person.**\
 A group or a mapped attribute fills it. The note under the field says where the value comes from.
-
-## Related
-
-* [Okta Zenlytic](okta_zenlytic.md)
-* [Microsoft Entra Zenlytic](microsoft_entra_zenlytic.md)
-* [SSO Custom Claims Reference](sso-custom-claims-reference.md)
-* [Enforce SSO-Only Login](enforce-sso-only.md)

@@ -5709,6 +5709,14 @@ components:
           title: Button Label
           description: Login button text, shown as "Continue With <label>". Null means the login page's
             default for the provider type.
+        vendor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vendor
+          description: 'The identity provider product behind this provider, used for the login button''s
+            icon and the recorded sign-in method: one of okta, microsoft, google, onelogin. Null means
+            a generic provider.'
         disabled_at:
           anyOf:
           - type: string
@@ -6679,6 +6687,14 @@ components:
           title: Button Label
           description: Login button text, shown as "Continue With <label>". Null means the login page's
             default for the provider type.
+        vendor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vendor
+          description: 'The identity provider product behind this provider, used for the login button''s
+            icon and the recorded sign-in method: one of okta, microsoft, google, onelogin. Null means
+            a generic provider.'
         groups_claim:
           anyOf:
           - type: string

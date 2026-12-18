@@ -25,6 +25,7 @@ Use the file tree to organize and maintain your data model:
 * Create files and folders
 * Rename files and folders
 * Open view and model files in the editor
+* Add a file to the chat with **Add to chat**, so Zoë works with it. See [Add a file to the chat](branches-and-context-manager.md#add-a-file-to-the-chat).
 * Access file actions beside the path or by right-clicking a folder in the file tree.
 
 Use the three-dot menu to:

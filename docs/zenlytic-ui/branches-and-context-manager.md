@@ -67,8 +67,17 @@ In the Context Manager you can:
 
 * Browse the file tree, or find a file with **Search this branch**.
 * Open a file's **History** to see the changes made to it.
+* Add a file to the chat, so Zoë works with it. See [Add a file to the chat](#add-a-file-to-the-chat).
 * On the full page, open the branches list to see all branches, create one, or delete one. You can't delete production.
 * Edit files on a development branch, and commit your changes.
+
+## Add a file to the chat
+
+With the Context Manager open beside a chat, hover over a file in the file tree and select **Add to chat** (the sparkle icon). Zoë then works with that file in the chat, so you don't have to type its path.
+
+![Add to chat button on a file in the file tree](../.gitbook/assets/zoe-git-add-to-chat.png)
+
+Use it when you want Zoë to read or change a specific view, model or skill file. Zoë works from the file as saved on the chat's branch, so commit any edits you made by hand first.
 
 ## Review and deploy changes
 
@@ -115,6 +124,9 @@ Yes, if the chat is on that branch. From production it may use a different one, 
 
 **How do I move a chat to another branch?**\
 Ask Zoë to switch, or start a new chat and pick the branch before your first message.
+
+**How do I get Zoë to look at a specific file?**\
+Hover over the file in the Context Manager's file tree and select **Add to chat**. You can also name the file's path in your message.
 
 **Can I preview a dashboard or Explore on a development branch?**\
 No. Both always use production. Test the change in a chat on that branch, then deploy.

@@ -8,6 +8,10 @@ description: >-
 
 Use Context Manager to manage semantic model files, review changes, and deploy updates to production.
 
+{% hint style="info" %}
+Each chat works on its own branch, and the Context Manager opens beside the chat. For branches, deploys and permissions, see [Branches and the Context Manager](branches-and-context-manager.md).
+{% endhint %}
+
 ## Open Context Manager
 
 Open Context Manager from the workspace navigation or from chat.
@@ -21,6 +25,7 @@ Use the file tree to organize and maintain your data model:
 * Create files and folders
 * Rename files and folders
 * Open view and model files in the editor
+* Add a file to the chat with **Add to chat**, so Zoë works with it. See [Add a file to the chat](branches-and-context-manager.md#add-a-file-to-the-chat).
 * Access file actions beside the path or by right-clicking a folder in the file tree.
 
 Use the three-dot menu to:
@@ -34,16 +39,16 @@ To rename a folder on a writable branch, open the three-dot menu beside its path
 
 ## Add to the data model
 
-Use the **Add** button to create or upload assets:
+Use **Add to this context** to create or upload assets:
 
-* **Add view**
-* **Add model**
-* **Add skill**
-* **Create file**
+* **Create view**
+* **Create model**
+* **Create skill**
+* **Create new file**
 * **Create folder**
-* **Upload file**
+* **Upload files**
 
-When you add a view, choose one of these options:
+When you create a view, choose one of these options:
 
 * Upload a CSV file
 * Add from a database connection
@@ -66,11 +71,11 @@ Review YAML key documentation by hovering over keys in the text editor.
 
 ## Work with branches safely
 
-Use the branch selector to work in non-production branches.
+Make changes on a development branch. In a chat, pick the branch under the chat box before your first message. On the full Context Manager page, use the branch selector to move between branches. See [Branches and the Context Manager](branches-and-context-manager.md).
 
 Disable the workspace setting that allows direct edits on the production branch to enforce a branch-based workflow.
 
-![Branch selector](../.gitbook/assets/context-manager-branch-selector.png) ![Disable production edits setting](../.gitbook/assets/context-manager-disable-production-edits.png)
+![Disable production edits setting](../.gitbook/assets/context-manager-disable-production-edits.png)
 
 ## Deploy to production
 

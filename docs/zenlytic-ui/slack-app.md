@@ -108,6 +108,8 @@ Disconnect first if you need to move the Slack workspace to a different Zenlytic
 
 **Slack workspace is already connected.** A Slack workspace can connect to only one active Zenlytic workspace at a time. Disconnect it from the other Zenlytic workspace first, then connect it here.
 
+**Slack was not connected because we could not confirm this approval was started from this browser.** Start again in the same browser: open **Settings → Integrations**, click **Connect** in the **Slack** section, and finish on Slack within an hour. The approval can only be completed in the browser where you clicked **Connect**, and it expires after an hour.
+
 **Zoë doesn't reply in a thread.** Check that the message mentions `@Zenlytic`. Messages in a thread without the mention don't reach Zoë.
 
 ## Related pages

@@ -41,9 +41,11 @@ For what each role can do, see [User Roles](user_roles.md).
 
 From here you can:
 
-* **Change someone's role** — use the role dropdown on their row. The change takes effect immediately.
+* **Change someone's role** — use the role dropdown on their row. The change takes effect immediately. Choosing **Organization Admin**, here or when inviting someone, asks you to confirm first, because it makes the person an admin of every workspace in the organization.
 * **Change or remove several people at once** — select them with the checkboxes, then apply a role change or removal to the whole selection.
 * **Remove someone** — this revokes their access to this workspace. It does not affect their access to any other workspace, and it does not delete their Zenlytic account.
+
+You can't lower or remove an Organization Admin's role from one workspace's Team page. Change their role from **Settings → Organization Admins** instead, which updates every workspace at once. Once they're no longer an Organization Admin, you can remove them from a single workspace here.
 
 Use [groups](workspace_groups_and_permissions.md) rather than per-person changes when you're managing access at any scale.
 

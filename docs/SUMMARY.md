@@ -117,6 +117,7 @@
 * [Okta Zenlytic](authentication-and-security/okta_zenlytic.md)
 * [Google Workload Identity Federation](authentication-and-security/google_workload_identity_federation.md)
 * [Enforce SSO-Only Login](authentication-and-security/enforce-sso-only.md)
+* [Organization Directory and IdP Groups](authentication-and-security/organization-directory.md)
 * [IP Allowlisting](authentication-and-security/ip_allowlisting.md)
 * [Login Troubleshooting](authentication-and-security/login_troubleshooting.md)
 * [Connecting To Github With A Deploy Key](authentication-and-security/connecting_to_github_with_a_deploy_key.md)

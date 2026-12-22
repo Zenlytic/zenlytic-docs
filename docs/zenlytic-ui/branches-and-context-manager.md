@@ -86,7 +86,7 @@ On a development branch, the Context Manager shows **Compare Changes** and **Dep
 ![Context Manager on a development branch with Compare Changes and Deploy Changes](../.gitbook/assets/zoe-git-full-page-dev-branch.png)
 
 1. Select **Compare Changes** to review each changed file against production.
-2. Select **Deploy Changes**, review the changes, and select **Commit Changes**.
+2. Select **Deploy Changes**, check the changes, and select **Review**.
 3. Describe what you changed, then select **Deploy**.
 
 Zenlytic validates the branch and then merges it into production as a single change. If production changed since the branch was created, those newer changes are merged into the branch first. **Deploy Changes** is disabled while checks run or while conflicts or validation errors remain. If you can't deploy, it doesn't appear.

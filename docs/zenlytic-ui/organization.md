@@ -63,6 +63,7 @@ A seat limit controls access to the workspace. It does not change the workspace'
 When you invite a new member or edit an existing member's role, you'll see **Organization Admin** as a role option. Regular Admins do not see this option.
 
 * Only Organization Admins can assign or revoke the Organization Admin role.
+* Only Organization Admins can open the [Zenlytic Usage workspace](zenlytic-usage-workspace.md), where they ask Zoë how their organization uses Zenlytic.
 * To change an Organization Admin's role, click **Change Role** next to them on **Settings → Organization Admins**. A workspace's Team page can't lower or remove their role while they're still an Organization Admin, so to remove them from one workspace, change their role here first.
 
 ***

@@ -51,7 +51,7 @@ This means:
 
 ## Creating folders
 
-From the Artifacts page, create a folder when you want a shared place for a set of artifacts. Give the folder a short, recognizable name that matches how your team talks about the work.
+From the Artifacts page, create a folder when you want a shared place for a set of artifacts. Give the folder a short, recognizable name that matches how your team talks about the work. Only workspace admins and organization admins can create folders. If you don't have the folder you need, ask an admin to create it and give you **Editor** access so you can add artifacts to it. People with the View role can't add artifacts to folders, even with **Editor** access.
 
 Good folder names are specific and durable:
 

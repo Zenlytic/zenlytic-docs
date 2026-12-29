@@ -76,7 +76,7 @@ Zenlytic manages the workspace's data model, connection and team. Settings pages
 | You can | You can't |
 | --- | --- |
 | Ask Zoë anything about your organization's usage | Rename, archive or delete the workspace |
-| Build artifacts and dashboards from the answers | Invite people, change members' roles or change the seat limit |
+| Build artifacts from the answers | Invite people, change members' roles or change the seat limit |
 | Create [Dynamic Fields](zoe.md#dynamic-fields) (they can't be promoted to the data model) | Change the data model, the database connection or the Git settings |
 | | Browse or preview the data warehouse's databases and tables, or run raw SQL |
 | | Turn on **Context Editing**, which lets Zoë change the data model |

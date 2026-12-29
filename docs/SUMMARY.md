@@ -43,6 +43,7 @@
 * [User Attributes](zenlytic-ui/user_attributes.md)
 * [Workspace Groups And Permissions](zenlytic-ui/workspace_groups_and_permissions.md)
 * [Organization](zenlytic-ui/organization.md)
+* [Zenlytic Usage Workspace](zenlytic-ui/zenlytic-usage-workspace.md)
 
 ## Data Modeling
 

@@ -1053,7 +1053,10 @@ paths:
                   email: ada@acme.com
                   email_verified: true
                   mfa_enabled: false
-                  identity_provider: Google
+                  last_sign_in_method: sso
+                  last_sign_in_provider:
+                    vendor: okta
+                    provider_type: saml
                 meta:
                   status: success
                   errors: []
@@ -1289,7 +1292,10 @@ paths:
                   email: ada@acme.com
                   email_verified: true
                   mfa_enabled: false
-                  identity_provider: Google
+                  last_sign_in_method: sso
+                  last_sign_in_provider:
+                    vendor: okta
+                    provider_type: saml
                 meta:
                   status: success
                   errors: []
@@ -5715,8 +5721,8 @@ components:
           - type: 'null'
           title: Vendor
           description: 'The identity provider product behind this provider, used for the login button''s
-            icon and the recorded sign-in method: one of okta, microsoft, google, onelogin. Null means
-            a generic provider.'
+            icon and to show how users last signed in: one of okta, microsoft, google, onelogin. Null
+            means a generic provider.'
         disabled_at:
           anyOf:
           - type: string
@@ -6445,16 +6451,6 @@ components:
       - name: region
         overrides_workspace_value: false
         value: west
-    InferredProviderType:
-      type: string
-      enum:
-      - Okta
-      - Entra
-      - Google
-      - SAML
-      - Email
-      - Unknown
-      title: InferredProviderType
     InviteSchema:
       properties:
         id:
@@ -6506,6 +6502,26 @@ components:
         invite_url: https://app.zenlytic.com/join-workspace/invite_123?shopName=acme
         role: explore
         workspace_id: ws_456
+    LastSignInProviderSchema:
+      properties:
+        vendor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vendor
+          description: The product behind the provider, such as `okta` or `microsoft`; null for a generic
+            provider.
+        provider_type:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider Type
+          description: The type of the provider, such as `saml`.
+      type: object
+      required:
+      - vendor
+      - provider_type
+      title: LastSignInProviderSchema
     MeSchema:
       properties:
         user_id:
@@ -6583,9 +6599,19 @@ components:
         mfa_enabled:
           type: boolean
           title: Mfa Enabled
-        identity_provider:
-          $ref: '#/components/schemas/InferredProviderType'
-          description: The identity provider the member's account was created with.
+        last_sign_in_method:
+          anyOf:
+          - $ref: '#/components/schemas/SignInMethod'
+          - type: 'null'
+          description: 'How the member last signed in: with a password, with Google, or with single sign-on
+            (updated each time they open the app). Null for a member whose method isn''t known yet, until
+            they next sign in.'
+        last_sign_in_provider:
+          anyOf:
+          - $ref: '#/components/schemas/LastSignInProviderSchema'
+          - type: 'null'
+          description: The single sign-on provider the member last signed in through. Null for a password
+            or Google sign-in, and when the provider is unknown or has been deleted.
       type: object
       required:
       - id
@@ -6597,15 +6623,19 @@ components:
       - email
       - email_verified
       - mfa_enabled
-      - identity_provider
+      - last_sign_in_method
+      - last_sign_in_provider
       title: MemberSchema
       examples:
       - email: ada@acme.com
         email_verified: true
         first_name: Ada
         id: usr_111
-        identity_provider: Google
         last_name: Lovelace
+        last_sign_in_method: sso
+        last_sign_in_provider:
+          provider_type: saml
+          vendor: okta
         mfa_enabled: false
         role: admin
         workspace_id: ws_456
@@ -6693,8 +6723,8 @@ components:
           - type: 'null'
           title: Vendor
           description: 'The identity provider product behind this provider, used for the login button''s
-            icon and the recorded sign-in method: one of okta, microsoft, google, onelogin. Null means
-            a generic provider.'
+            icon and to show how users last signed in: one of okta, microsoft, google, onelogin. Null
+            means a generic provider.'
         groups_claim:
           anyOf:
           - type: string
@@ -7141,6 +7171,14 @@ components:
       - success
       - error
       title: ResponseStatus
+    SignInMethod:
+      type: string
+      enum:
+      - password
+      - google
+      - sso
+      title: SignInMethod
+      description: How a user last signed in. SSO is any provider that isn't a password or Google sign-in.
     UpdateAttributeMappingSchema:
       properties:
         source_attribute:
